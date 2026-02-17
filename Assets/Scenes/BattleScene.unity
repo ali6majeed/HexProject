@@ -713,7 +713,7 @@ MonoBehaviour:
   smooth: 12
   enableZoom: 1
   zoomSpeed: 6
-  minDistance: 14
+  minDistance: 5
   maxDistance: 24
   useBounds: 1
   minXZ: {x: -10, y: -10}
@@ -1773,18 +1773,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84134d2b4f8700a4cbd198e516c46c73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mainBasePrefabA: {fileID: 0}
-  mainBasePrefabB: {fileID: 0}
+  mainBasePrefabA: {fileID: 8663141025578994630, guid: 56bb5e2555ff32643abdd777d3718191,
+    type: 3}
+  mainBasePrefabB: {fileID: 5080688350491752300, guid: ded514b8fdbbe914ab5efff72fa8e6a9,
+    type: 3}
   buildingPrefabA: {fileID: 0}
   buildingPrefabB: {fileID: 0}
   commonBarracksPrefabsA:
-  - {fileID: 2018295501304511298, guid: 5d6ef44668295554ba66dcfd9cf9d42f, type: 3}
-  - {fileID: 3149703675507622578, guid: f81f2c7e786fd464080fc630fc3d8487, type: 3}
-  - {fileID: 594391076328003955, guid: 44923ddc1d8073347a15ecb429f0b555, type: 3}
+  - {fileID: 4847131054248282163, guid: 6fd2924d57b7b8943b544cdba9cb2224, type: 3}
+  - {fileID: 6815847051009755276, guid: 28d669878f3b99f4a9ab664dced84b54, type: 3}
+  - {fileID: 5640975074079015329, guid: 50d9f5ba3a214fa44865016bc4df0507, type: 3}
   commonBarracksPrefabsB:
-  - {fileID: 2018295501304511298, guid: 5d6ef44668295554ba66dcfd9cf9d42f, type: 3}
-  - {fileID: 3149703675507622578, guid: f81f2c7e786fd464080fc630fc3d8487, type: 3}
-  - {fileID: 594391076328003955, guid: 44923ddc1d8073347a15ecb429f0b555, type: 3}
+  - {fileID: 4847131054248282163, guid: 6fd2924d57b7b8943b544cdba9cb2224, type: 3}
+  - {fileID: 6815847051009755276, guid: 28d669878f3b99f4a9ab664dced84b54, type: 3}
+  - {fileID: 5640975074079015329, guid: 50d9f5ba3a214fa44865016bc4df0507, type: 3}
 --- !u!4 &1995498304
 Transform:
   m_ObjectHideFlags: 0
