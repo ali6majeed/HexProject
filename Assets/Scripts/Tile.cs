@@ -36,8 +36,8 @@ public class Tile : MonoBehaviour
     public TilePriceLabel priceLabel;
 
     [Header("Spawn Tweaks")]
-    public float mainBaseExtraHeight = 0.05f;
-    public float buildingExtraHeight = 0.05f;
+    public float mainBaseExtraHeight = 0.15f;   // ارفعها لو تبغاه أعلى
+    public float buildingExtraHeight = 0.12f;   // ارفعها لو المباني تدخل بالبلاطة
 
     private GameObject buildingInstance;
 
@@ -122,7 +122,6 @@ public class Tile : MonoBehaviour
     {
         Debug.Log($"SpawnBuilding CALLED on tile ({X},{Y}) mainBase={mainBase} owner={owner}", this);
 
-        // Remove old
         if (buildingInstance != null)
         {
             Destroy(buildingInstance);
@@ -132,18 +131,20 @@ public class Tile : MonoBehaviour
         hasBuilding = true;
         isMainBase = mainBase;
 
-        // ✅ احسب سطح البلاطة الحقيقي
+        // ✅ حساب سطح البلاطة الصحيح
         float topY = 0.0f;
         if (tileRenderer != null)
         {
             float worldTop = tileRenderer.bounds.max.y;
-            float localTop = transform.InverseTransformPoint(new Vector3(0f, worldTop, 0f)).y;
+
+            // لازم نستخدم X/Z حق البلاطة نفسها مو (0,0)
+            Vector3 worldPointOnTop = new Vector3(transform.position.x, worldTop, transform.position.z);
+            float localTop = transform.InverseTransformPoint(worldPointOnTop).y;
+
             topY = localTop;
         }
 
-        // ✅ اختر prefab حسب الحالة
         GameObject prefab = null;
-
         var lib = BuildingVisualLibrary.Instance;
 
         if (mainBase)
@@ -154,19 +155,16 @@ public class Tile : MonoBehaviour
         {
             int price = GetPrice();
 
-            // 🔥 سعر 50 = ثكنة عشوائية من الديك (3 ثكنات common)
             if (price == 50)
             {
                 if (lib != null) prefab = lib.GetRandomCommonBarracks50(owner);
             }
             else
             {
-                // 25 أو 100 = مبنى عادي
                 if (lib != null) prefab = lib.GetNormalBuilding(owner);
             }
         }
 
-        // ✅ fallback لو ما فيه prefabs
         if (prefab == null)
         {
             buildingInstance = GameObject.CreatePrimitive(mainBase ? PrimitiveType.Cylinder : PrimitiveType.Cube);
@@ -184,32 +182,21 @@ public class Tile : MonoBehaviour
         float extra = mainBase ? mainBaseExtraHeight : buildingExtraHeight;
         buildingInstance.transform.localPosition = new Vector3(0f, topY + extra, 0f);
 
-        // ✅ MainBase أسماء ثابتة عشان الجنود يلقون الهدف
         if (mainBase)
         {
             buildingInstance.name = (owner == Team.A) ? "MainBase_A" : "MainBase_B";
         }
 
-        // ✅ لا نخرب الضغط: شيل كل Colliders داخل الموديل
         RemoveAllColliders(buildingInstance);
 
-        // ✅ إذا هذا MainBase: تأكد عنده CombatHealth + MainBaseDefense
         if (mainBase)
         {
             EnsureMainBaseComponents(buildingInstance);
         }
         else
         {
-            // إذا هذا بناء سعره 50 وثكنة: تأكد عنده CombatHealth + BarracksBuilding
-            if (GetPrice() == 50)
-            {
-                EnsureBarracksComponents(buildingInstance);
-            }
-            else
-            {
-                // مبنى عادي 25/100: على الأقل نعطيه HP/Defense كبداية
-                EnsureGenericBuildingHealth(buildingInstance);
-            }
+            if (GetPrice() == 50) EnsureBarracksComponents(buildingInstance);
+            else EnsureGenericBuildingHealth(buildingInstance);
         }
 
         ApplyVisual();
@@ -224,6 +211,10 @@ public class Tile : MonoBehaviour
         var mb = go.GetComponent<MainBaseDefense>();
         if (mb == null) mb = go.AddComponent<MainBaseDefense>();
         mb.ownerTeam = owner;
+
+        var sp = go.GetComponent<MainBaseHeroSpawner>();
+        if (sp == null) sp = go.AddComponent<MainBaseHeroSpawner>();
+        sp.ownerTeam = owner;
     }
 
     private void EnsureBarracksComponents(GameObject go)
@@ -235,9 +226,6 @@ public class Tile : MonoBehaviour
         var b = go.GetComponent<BarracksBuilding>();
         if (b == null) b = go.AddComponent<BarracksBuilding>();
         b.ownerTeam = owner;
-
-        // unitPrefab يتعبى لاحقًا من الـInspector داخل الـPrefab نفسه (القسم 2)
-        // الآن لو كان فاضي، ما راح يسباون شيء (وهذا طبيعي لحد ما نجهز prefabs)
     }
 
     private void EnsureGenericBuildingHealth(GameObject go)
@@ -245,8 +233,6 @@ public class Tile : MonoBehaviour
         var ch = go.GetComponent<CombatHealth>();
         if (ch == null) ch = go.AddComponent<CombatHealth>();
         ch.ownerTeam = owner;
-
-        // قيم مبدئية (قابلة للتغيير لاحقًا)
         ch.maxHP = 120;
         ch.defense = 2;
         ch.ResetHP();
