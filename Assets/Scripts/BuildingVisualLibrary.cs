@@ -8,9 +8,13 @@ public class BuildingVisualLibrary : MonoBehaviour
     public GameObject mainBasePrefabA;
     public GameObject mainBasePrefabB;
 
-    [Header("Normal Building Prefabs")]
+    [Header("Normal Building Prefabs (25 / 100)")]
     public GameObject buildingPrefabA;
     public GameObject buildingPrefabB;
+
+    [Header("COMMON Barracks Deck (Price 50) - pick random on build")]
+    public GameObject[] commonBarracksPrefabsA; // ÷⁄ 3 Àﬂ‰«  Â‰«
+    public GameObject[] commonBarracksPrefabsB; // ÷⁄ 3 Àﬂ‰«  Â‰«
 
     private void Awake()
     {
@@ -20,23 +24,30 @@ public class BuildingVisualLibrary : MonoBehaviour
             return;
         }
         Instance = this;
-        // ·«  ”ÊÌ DontDestroyOnLoad «·¬‰° ·√‰‰« »BattleScene Õ«·Ì«
-        // DontDestroyOnLoad(gameObject);
     }
 
-    public GameObject GetPrefab(Team team, bool isMainBase)
+    public GameObject GetMainBase(Team team)
     {
-        if (isMainBase)
-        {
-            if (team == Team.A) return mainBasePrefabA;
-            if (team == Team.B) return mainBasePrefabB;
-            return null;
-        }
-        else
-        {
-            if (team == Team.A) return buildingPrefabA;
-            if (team == Team.B) return buildingPrefabB;
-            return null;
-        }
+        if (team == Team.A) return mainBasePrefabA;
+        if (team == Team.B) return mainBasePrefabB;
+        return null;
+    }
+
+    public GameObject GetNormalBuilding(Team team)
+    {
+        if (team == Team.A) return buildingPrefabA;
+        if (team == Team.B) return buildingPrefabB;
+        return null;
+    }
+
+    public GameObject GetRandomCommonBarracks50(Team team)
+    {
+        GameObject[] pool = null;
+        if (team == Team.A) pool = commonBarracksPrefabsA;
+        else if (team == Team.B) pool = commonBarracksPrefabsB;
+
+        if (pool == null || pool.Length == 0) return null;
+        int idx = Random.Range(0, pool.Length);
+        return pool[idx];
     }
 }

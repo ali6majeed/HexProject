@@ -1777,6 +1777,14 @@ MonoBehaviour:
   mainBasePrefabB: {fileID: 0}
   buildingPrefabA: {fileID: 0}
   buildingPrefabB: {fileID: 0}
+  commonBarracksPrefabsA:
+  - {fileID: 2018295501304511298, guid: 5d6ef44668295554ba66dcfd9cf9d42f, type: 3}
+  - {fileID: 3149703675507622578, guid: f81f2c7e786fd464080fc630fc3d8487, type: 3}
+  - {fileID: 594391076328003955, guid: 44923ddc1d8073347a15ecb429f0b555, type: 3}
+  commonBarracksPrefabsB:
+  - {fileID: 2018295501304511298, guid: 5d6ef44668295554ba66dcfd9cf9d42f, type: 3}
+  - {fileID: 3149703675507622578, guid: f81f2c7e786fd464080fc630fc3d8487, type: 3}
+  - {fileID: 594391076328003955, guid: 44923ddc1d8073347a15ecb429f0b555, type: 3}
 --- !u!4 &1995498304
 Transform:
   m_ObjectHideFlags: 0
