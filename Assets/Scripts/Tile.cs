@@ -55,8 +55,8 @@ public class Tile : MonoBehaviour
         purchasable = false;
         ShowPrice(false);
 
-        if (hasBuilding)
-            SpawnBuilding(isMainBase);
+        // لا نعتمد على prefab settings هنا، لأن الـGenerator هو اللي يقرر
+        // if (hasBuilding) SpawnBuilding(isMainBase);
     }
 
     public void SetCoords(int x, int y)
@@ -119,32 +119,55 @@ public class Tile : MonoBehaviour
 
     public void SpawnBuilding(bool mainBase)
     {
-        if (buildingInstance != null) return;
+        Debug.Log($"SpawnBuilding CALLED on tile ({X},{Y}) mainBase={mainBase} owner={owner}", this);
+
+        // إذا فيه مبنى قديم نحذفه ونعيد
+        if (buildingInstance != null)
+        {
+            Destroy(buildingInstance);
+            buildingInstance = null;
+        }
+
+        hasBuilding = true;
+        isMainBase = mainBase;
+
+        // ✅ احسب سطح البلاطة الحقيقي من الـRenderer (عشان ما يدفن المبنى)
+        float topY = 0.0f;
+        if (tileRenderer != null)
+        {
+            float worldTop = tileRenderer.bounds.max.y;
+            float localTop = transform.InverseTransformPoint(new Vector3(0f, worldTop, 0f)).y;
+            topY = localTop;
+        }
+
+        // ✅ مسافة إضافية فوق السطح (حسب نوع المبنى)
+        float extra = mainBase ? 0.35f : 0.25f;
 
         if (mainBase)
         {
             buildingInstance = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             buildingInstance.transform.SetParent(transform, false);
-            buildingInstance.transform.localPosition = new Vector3(0f, 0.35f, 0f);
-            buildingInstance.transform.localScale = new Vector3(0.7f, 0.4f, 0.7f);
+            buildingInstance.transform.localPosition = new Vector3(0f, topY + extra, 0f);
+            buildingInstance.transform.localScale = new Vector3(0.75f, 0.55f, 0.75f);
         }
         else
         {
             buildingInstance = GameObject.CreatePrimitive(PrimitiveType.Cube);
             buildingInstance.transform.SetParent(transform, false);
-            buildingInstance.transform.localPosition = new Vector3(0f, 0.25f, 0f);
-            buildingInstance.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+            buildingInstance.transform.localPosition = new Vector3(0f, topY + extra, 0f);
+            buildingInstance.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
         }
 
         buildingInstance.name = mainBase ? "MainBase" : "Building";
 
-        // ✅ مهم: لا نبيها تتدخل في Raycast ولا في حساب Bounds (بنفلترها بالـLayer)
-        buildingInstance.layer = 2; // Ignore Raycast
+        // ✅ لا نغير Layer (عشان الكاميرا تشوفه أكيد)
+        buildingInstance.layer = gameObject.layer;
 
-        // (اختياري) نشيل Collider برضو زيادة أمان
+        // ✅ نخليه ما يلقط الضغط: نشيل Collider
         var col = buildingInstance.GetComponent<Collider>();
         if (col != null) Destroy(col);
 
+        // لون حسب الفريق
         var r = buildingInstance.GetComponent<Renderer>();
         if (r != null)
         {
@@ -152,5 +175,7 @@ public class Tile : MonoBehaviour
             else if (owner == Team.B) r.material.color = new Color(1f, 0.35f, 0.35f);
             else r.material.color = Color.white;
         }
+
+        ApplyVisual();
     }
 }
