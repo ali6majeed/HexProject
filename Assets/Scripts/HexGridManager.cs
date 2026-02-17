@@ -9,8 +9,16 @@ public class HexGridManager : MonoBehaviour
     private int width;
     private int height;
 
+    public int Width => width;
+    public int Height => height;
+
     private void Awake()
     {
+        if (I != null && I != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         I = this;
     }
 
@@ -21,14 +29,14 @@ public class HexGridManager : MonoBehaviour
         height = h;
     }
 
-    private Tile GetTile(int x, int y)
+    public Tile GetTile(int x, int y)
     {
         if (tiles == null) return null;
         if (x < 0 || y < 0 || x >= width || y >= height) return null;
         return tiles[x, y];
     }
 
-    // odd-r neighbors (زي نظام توليدك)
+    // odd-r neighbors (مطابق لطريقة التوليد عندك: صفوف y الفردية لها offsetX)
     public List<Tile> GetNeighbors(Tile t)
     {
         List<Tile> n = new List<Tile>(6);
@@ -63,14 +71,14 @@ public class HexGridManager : MonoBehaviour
                 if (t == null) continue;
 
                 t.purchasableFor = Team.None;
-                t.purchasable = false;     // نخليه للـTeam.A فقط
+                t.purchasable = false;
                 t.ShowPrice(false);
             }
 
-        // 2) فتح حول مباني Team.A
+        // 2) فتح حول مباني Team.A (مع إظهار الأرقام)
         OpenRingForTeam(Team.A, showPricesForTeamA: true);
 
-        // 3) فتح حول مباني Team.B (بدون عرض أرقام)
+        // 3) فتح حول مباني Team.B (بدون أرقام)
         OpenRingForTeam(Team.B, showPricesForTeamA: false);
     }
 
@@ -86,14 +94,13 @@ public class HexGridManager : MonoBehaviour
                 {
                     foreach (var nt in GetNeighbors(t))
                     {
-                        // توسعة داخل منطقة نفس الفريق فقط، وعلى البلاطات اللي ما عليها مبنى
                         if (nt.owner == team && !nt.hasBuilding)
                         {
                             nt.purchasableFor = team;
 
                             if (team == Team.A)
                             {
-                                nt.purchasable = true; // اللاعب يشوفها ويقدر يضغط
+                                nt.purchasable = true; // اللاعب يقدر يضغط
                                 nt.RefreshPriceLabel();
                                 nt.ShowPrice(showPricesForTeamA);
                             }
@@ -109,6 +116,7 @@ public class HexGridManager : MonoBehaviour
             }
     }
 
+    // للـAI: ما نعتمد على purchasable (هذي للضغط حق اللاعب)، نعتمد على purchasableFor
     public List<Tile> GetPurchasableTiles(Team team)
     {
         List<Tile> list = new List<Tile>();
@@ -119,7 +127,9 @@ public class HexGridManager : MonoBehaviour
             {
                 var t = tiles[x, y];
                 if (t == null) continue;
-                if (t.purchasableFor == team) list.Add(t);
+
+                if (t.purchasableFor == team && !t.hasBuilding)
+                    list.Add(t);
             }
 
         return list;

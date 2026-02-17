@@ -8,12 +8,53 @@ public class GameManager : MonoBehaviour
     public int teamAGold = 200;
     public int teamBGold = 200;
 
+    [Header("Income From MainBase")]
+    public int incomePerMainBasePerSecond = 5;
+
     [Header("Selection")]
     public Tile selectedTile;
+
+    private float incomeTimer;
 
     private void Awake()
     {
         Instance = this;
+    }
+
+    private void Update()
+    {
+        incomeTimer += Time.deltaTime;
+        if (incomeTimer >= 1f)
+        {
+            incomeTimer = 0f;
+
+            int basesA = CountMainBases(Team.A);
+            int basesB = CountMainBases(Team.B);
+
+            teamAGold += basesA * incomePerMainBasePerSecond;
+            teamBGold += basesB * incomePerMainBasePerSecond;
+        }
+    }
+
+    private int CountMainBases(Team team)
+    {
+        if (HexGridManager.I == null) return 0;
+
+        int count = 0;
+
+        for (int y = 0; y < HexGridManager.I.Height; y++)
+        {
+            for (int x = 0; x < HexGridManager.I.Width; x++)
+            {
+                Tile t = HexGridManager.I.GetTile(x, y);
+                if (t == null) continue;
+
+                if (t.owner == team && t.hasBuilding && t.isMainBase)
+                    count++;
+            }
+        }
+
+        return count;
     }
 
     public void SelectTile(Tile tile)
@@ -25,7 +66,6 @@ public class GameManager : MonoBehaviour
     // ✅ أساس الأونلاين: كل الشراء يمر من هنا
     public void RequestBuy(Team team, Tile tile)
     {
-        // لاحقًا للأونلاين: بدل Execute مباشرة، نرسل Network Command
         ExecuteBuy(team, tile);
     }
 
@@ -50,13 +90,13 @@ public class GameManager : MonoBehaviour
             teamBGold -= cost;
         }
 
-        // ✅ صار مبنى (مركز توسعة)
-        tile.hasBuilding = true;
+        tile.hasBuilding = true;      // ✅ يصير مركز توسعة
+        tile.isMainBase = false;      // مو مبنى رئيسي
 
-        // ✅ تحديث اللون مباشرة (يصير أغمق لأن hasBuilding=true)
         tile.ApplyVisual();
+        tile.SpawnBuilding(false);
 
-        // ✅ نعيد حساب الرينج للفريقين
+        // بعدها نعيد حساب الرينج
         if (HexGridManager.I != null)
             HexGridManager.I.RecomputePurchasable();
 
@@ -67,8 +107,6 @@ public class GameManager : MonoBehaviour
     public void TryBuySelectedTile(int pressedCost)
     {
         if (selectedTile == null) return;
-
-        // نخليها للـTeam.A فقط (اللاعب)
         RequestBuy(Team.A, selectedTile);
     }
 }

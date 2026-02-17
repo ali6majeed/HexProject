@@ -20,10 +20,11 @@ public class Tile : MonoBehaviour
 
     [Header("Building")]
     public bool hasBuilding = false;
+    public bool isMainBase = false;
 
     [Header("Purchase")]
-    public Team purchasableFor = Team.None;  // مين يقدر يشتريها
-    public bool purchasable = false;         // (نستخدمه للـTeam.A فقط لعرض الأرقام/الضغط)
+    public Team purchasableFor = Team.None;
+    public bool purchasable = false;
 
     [Header("Visual")]
     public Renderer tileRenderer;
@@ -33,6 +34,8 @@ public class Tile : MonoBehaviour
 
     [Header("Price Label")]
     public TilePriceLabel priceLabel;
+
+    private GameObject buildingInstance;
 
     private void Awake()
     {
@@ -51,6 +54,9 @@ public class Tile : MonoBehaviour
         purchasableFor = Team.None;
         purchasable = false;
         ShowPrice(false);
+
+        if (hasBuilding)
+            SpawnBuilding(isMainBase);
     }
 
     public void SetCoords(int x, int y)
@@ -67,7 +73,6 @@ public class Tile : MonoBehaviour
         ApplyVisual();
     }
 
-    // ✅ هنا التعديل: البلاطة اللي عليها مبنى تصير أغمق
     public void ApplyVisual()
     {
         if (tileRenderer == null) return;
@@ -78,7 +83,7 @@ public class Tile : MonoBehaviour
         else baseColor = Color.red;
 
         if (hasBuilding)
-            baseColor *= 0.65f; // أغمق
+            baseColor *= 0.65f;
 
         tileRenderer.material.color = baseColor;
     }
@@ -110,5 +115,42 @@ public class Tile : MonoBehaviour
     {
         if (priceLabel != null)
             priceLabel.gameObject.SetActive(show);
+    }
+
+    public void SpawnBuilding(bool mainBase)
+    {
+        if (buildingInstance != null) return;
+
+        if (mainBase)
+        {
+            buildingInstance = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            buildingInstance.transform.SetParent(transform, false);
+            buildingInstance.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+            buildingInstance.transform.localScale = new Vector3(0.7f, 0.4f, 0.7f);
+        }
+        else
+        {
+            buildingInstance = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            buildingInstance.transform.SetParent(transform, false);
+            buildingInstance.transform.localPosition = new Vector3(0f, 0.25f, 0f);
+            buildingInstance.transform.localScale = new Vector3(0.45f, 0.45f, 0.45f);
+        }
+
+        buildingInstance.name = mainBase ? "MainBase" : "Building";
+
+        // ✅ مهم: لا نبيها تتدخل في Raycast ولا في حساب Bounds (بنفلترها بالـLayer)
+        buildingInstance.layer = 2; // Ignore Raycast
+
+        // (اختياري) نشيل Collider برضو زيادة أمان
+        var col = buildingInstance.GetComponent<Collider>();
+        if (col != null) Destroy(col);
+
+        var r = buildingInstance.GetComponent<Renderer>();
+        if (r != null)
+        {
+            if (owner == Team.A) r.material.color = new Color(0.3f, 0.6f, 1f);
+            else if (owner == Team.B) r.material.color = new Color(1f, 0.35f, 0.35f);
+            else r.material.color = Color.white;
+        }
     }
 }

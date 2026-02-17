@@ -713,8 +713,8 @@ MonoBehaviour:
   smooth: 12
   enableZoom: 1
   zoomSpeed: 6
-  minDistance: 4
-  maxDistance: 14
+  minDistance: 14
+  maxDistance: 24
   useBounds: 1
   minXZ: {x: -10, y: -10}
   maxXZ: {x: 10, y: 10}
@@ -1094,6 +1094,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   teamAGold: 200
   teamBGold: 200
+  incomePerMainBasePerSecond: 5
   selectedTile: {fileID: 0}
 --- !u!4 &1021735375
 Transform:

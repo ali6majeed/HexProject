@@ -1,21 +1,21 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public class BattleCameraDrag : MonoBehaviour
 {
     [Header("Target / Pivot")]
-    public Transform target;                 // ÍØ åäÇ HexGrid
-    public float height = 7f;                // ÇÑÊİÇÚ ÇáßÇãíÑÇ
-    public float distance = 7f;              // ÈÚÏåÇ ááÎáİ
-    public float pitch = 45f;                // ãíáÇä áÊÍÊ (ÒÇæíÉ)
+    public Transform target;
+    public float height = 7f;
+    public float distance = 7f;
+    public float pitch = 45f;
 
     [Header("Pan (Drag)")]
-    public float panSpeed = 0.02f;           // ÓÑÚÉ ÇáÓÍÈ (PC)
-    public float mobilePanSpeed = 0.02f;     // ÓÑÚÉ ÇáÓÍÈ (Mobile)
+    public float panSpeed = 0.02f;
+    public float mobilePanSpeed = 0.02f;
     public float smooth = 12f;
 
     [Header("Zoom")]
     public bool enableZoom = true;
-    public float zoomSpeed = 6f;             // scroll / pinch
+    public float zoomSpeed = 6f;
     public float minDistance = 4f;
     public float maxDistance = 14f;
 
@@ -48,25 +48,20 @@ public class BattleCameraDrag : MonoBehaviour
         HandlePan();
         HandleZoom();
 
-        // clamp
         if (useBounds)
         {
             desiredTargetPos.x = Mathf.Clamp(desiredTargetPos.x, minXZ.x, maxXZ.x);
             desiredTargetPos.z = Mathf.Clamp(desiredTargetPos.z, minXZ.y, maxXZ.y);
         }
 
-        // Smooth follow pivot
         if (target != null)
             target.position = Vector3.SmoothDamp(target.position, desiredTargetPos, ref velocity, 1f / smooth);
-        else
-            desiredTargetPos = Vector3.SmoothDamp(desiredTargetPos, desiredTargetPos, ref velocity, 1f / smooth); // no-op
 
         UpdateCamera();
     }
 
     void HandlePan()
     {
-        // PC: Right mouse drag OR Middle mouse drag (ÇÎÊóÑ Çááí ÊÈí)
         if (Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2))
             lastMousePos = Input.mousePosition;
 
@@ -75,7 +70,6 @@ public class BattleCameraDrag : MonoBehaviour
             Vector3 delta = Input.mousePosition - lastMousePos;
             lastMousePos = Input.mousePosition;
 
-            // ÍÑßÉ Úáì ÓØÍ ÇáÃÑÖ ÈÍÓÈ ÇÊÌÇå ÇáßÇãíÑÇ
             Vector3 right = transform.right;
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
 
@@ -83,7 +77,6 @@ public class BattleCameraDrag : MonoBehaviour
             desiredTargetPos -= forward * (delta.y * panSpeed);
         }
 
-        // Mobile: Touch drag (ÇÕÈÚ æÇÍÏ)
         if (Input.touchCount == 1)
         {
             Touch t = Input.GetTouch(0);
@@ -104,7 +97,6 @@ public class BattleCameraDrag : MonoBehaviour
     {
         if (!enableZoom) return;
 
-        // PC: mouse wheel
         float scroll = Input.mouseScrollDelta.y;
         if (Mathf.Abs(scroll) > 0.001f)
         {
@@ -112,7 +104,6 @@ public class BattleCameraDrag : MonoBehaviour
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
         }
 
-        // Mobile: pinch
         if (Input.touchCount == 2)
         {
             Touch t0 = Input.GetTouch(0);
@@ -133,7 +124,6 @@ public class BattleCameraDrag : MonoBehaviour
 
     void UpdateCamera()
     {
-        // camera position from pivot
         Vector3 pivot = (target != null) ? target.position : desiredTargetPos;
 
         Quaternion rot = Quaternion.Euler(pitch, 0f, 0f);
@@ -156,17 +146,35 @@ public class BattleCameraDrag : MonoBehaviour
         transform.rotation = rot;
     }
 
-    // ÒÑ ãÓÇÚÏ ãä ÇáÇäÓÈßÊæÑ áæ ÊÈÛì ÊÍÓÈ ÍÏæÏ ãä ÇáÌÑíÏ
+    // âœ… ÙÙ„ØªØ±Ø©: ØªØ¬Ø§Ù‡Ù„ Ø£ÙŠ Renderer Ø¹Ù„Ù‰ Layer 2 (Ignore Raycast) Ù…Ø«Ù„ Ù…Ø¨Ø§Ù†ÙŠ Ø§Ù„Ù€Tile
     public void SetBoundsFromChildren()
     {
         if (target == null) return;
 
-        Renderer[] rs = target.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return;
+        Renderer[] rs = target.GetComponentsInChildren<Renderer>(true);
 
-        Bounds b = rs[0].bounds;
-        for (int i = 1; i < rs.Length; i++)
-            b.Encapsulate(rs[i].bounds);
+        bool found = false;
+        Bounds b = new Bounds(Vector3.zero, Vector3.zero);
+
+        for (int i = 0; i < rs.Length; i++)
+        {
+            if (rs[i] == null) continue;
+
+            // ØªØ¬Ø§Ù‡Ù„ Ø§Ù„Ù…Ø¨Ø§Ù†ÙŠ (Layer 2)
+            if (rs[i].gameObject.layer == 2) continue;
+
+            if (!found)
+            {
+                b = rs[i].bounds;
+                found = true;
+            }
+            else
+            {
+                b.Encapsulate(rs[i].bounds);
+            }
+        }
+
+        if (!found) return;
 
         minXZ = new Vector2(b.min.x, b.min.z);
         maxXZ = new Vector2(b.max.x, b.max.z);

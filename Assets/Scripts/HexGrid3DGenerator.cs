@@ -59,9 +59,12 @@ public class HexGrid3DGenerator : MonoBehaviour
 
                     tile.tileType = PickType();
                     tile.RefreshPriceLabel();
+
+                    // نخفي الأرقام افتراضياً
                     tile.ShowPrice(false);
 
                     tile.hasBuilding = false;
+                    tile.isMainBase = false;
                     tile.purchasableFor = Team.None;
                     tile.purchasable = false;
 
@@ -70,7 +73,7 @@ public class HexGrid3DGenerator : MonoBehaviour
             }
         }
 
-        // تأكد من وجود HexGridManager
+        // تأكد من وجود HexGridManager (كمكوّن)
         if (HexGridManager.I == null)
             gameObject.AddComponent<HexGridManager>();
 
@@ -87,8 +90,10 @@ public class HexGrid3DGenerator : MonoBehaviour
         if (baseA != null)
         {
             baseA.hasBuilding = true;
+            baseA.isMainBase = true;
             baseA.SetOwner(Team.A);
             baseA.ApplyVisual();
+            baseA.SpawnBuilding(true); // مبنى رئيسي
         }
 
         // مبنى البداية للخصم (B) فوق
@@ -98,11 +103,13 @@ public class HexGrid3DGenerator : MonoBehaviour
         if (baseB != null)
         {
             baseB.hasBuilding = true;
+            baseB.isMainBase = true;
             baseB.SetOwner(Team.B);
             baseB.ApplyVisual();
+            baseB.SpawnBuilding(true); // مبنى رئيسي
         }
 
-        // ✅ تحديث الرينج حول مباني الفريقين
+        // تحديث الرينج
         HexGridManager.I.RecomputePurchasable();
     }
 
