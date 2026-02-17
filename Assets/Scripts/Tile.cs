@@ -35,6 +35,10 @@ public class Tile : MonoBehaviour
     [Header("Price Label")]
     public TilePriceLabel priceLabel;
 
+    [Header("Spawn Tweaks")]
+    public float mainBaseExtraHeight = 0.05f;
+    public float buildingExtraHeight = 0.05f;
+
     private GameObject buildingInstance;
 
     private void Awake()
@@ -54,9 +58,6 @@ public class Tile : MonoBehaviour
         purchasableFor = Team.None;
         purchasable = false;
         ShowPrice(false);
-
-        // لا نعتمد على prefab settings هنا، لأن الـGenerator هو اللي يقرر
-        // if (hasBuilding) SpawnBuilding(isMainBase);
     }
 
     public void SetCoords(int x, int y)
@@ -121,7 +122,7 @@ public class Tile : MonoBehaviour
     {
         Debug.Log($"SpawnBuilding CALLED on tile ({X},{Y}) mainBase={mainBase} owner={owner}", this);
 
-        // إذا فيه مبنى قديم نحذفه ونعيد
+        // Remove old
         if (buildingInstance != null)
         {
             Destroy(buildingInstance);
@@ -131,7 +132,36 @@ public class Tile : MonoBehaviour
         hasBuilding = true;
         isMainBase = mainBase;
 
-        // ✅ احسب سطح البلاطة الحقيقي من الـRenderer (عشان ما يدفن المبنى)
+        // ✅ خذ prefab من المكتبة (لو موجودة)
+        GameObject prefab = null;
+        if (BuildingVisualLibrary.Instance != null)
+            prefab = BuildingVisualLibrary.Instance.GetPrefab(owner, mainBase);
+
+        // fallback لو ما ضبطت/ما تعبت prefabs
+        if (prefab == null)
+        {
+            buildingInstance = GameObject.CreatePrimitive(mainBase ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+            buildingInstance.name = mainBase ? "MainBase_Fallback" : "Building_Fallback";
+
+            // لون fallback حسب الفريق
+            var rr = buildingInstance.GetComponent<Renderer>();
+            if (rr != null)
+            {
+                if (owner == Team.A) rr.material.color = new Color(0.3f, 0.6f, 1f);
+                else if (owner == Team.B) rr.material.color = new Color(1f, 0.35f, 0.35f);
+                else rr.material.color = Color.white;
+            }
+        }
+        else
+        {
+            buildingInstance = Instantiate(prefab);
+            buildingInstance.name = mainBase ? "MainBase" : "Building";
+        }
+
+        buildingInstance.transform.SetParent(transform, false);
+        buildingInstance.layer = gameObject.layer;
+
+        // ✅ احسب سطح البلاطة الحقيقي
         float topY = 0.0f;
         if (tileRenderer != null)
         {
@@ -140,42 +170,19 @@ public class Tile : MonoBehaviour
             topY = localTop;
         }
 
-        // ✅ مسافة إضافية فوق السطح (حسب نوع المبنى)
-        float extra = mainBase ? 0.35f : 0.25f;
+        float extra = mainBase ? mainBaseExtraHeight : buildingExtraHeight;
+        buildingInstance.transform.localPosition = new Vector3(0f, topY + extra, 0f);
 
-        if (mainBase)
-        {
-            buildingInstance = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            buildingInstance.transform.SetParent(transform, false);
-            buildingInstance.transform.localPosition = new Vector3(0f, topY + extra, 0f);
-            buildingInstance.transform.localScale = new Vector3(0.75f, 0.55f, 0.75f);
-        }
-        else
-        {
-            buildingInstance = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            buildingInstance.transform.SetParent(transform, false);
-            buildingInstance.transform.localPosition = new Vector3(0f, topY + extra, 0f);
-            buildingInstance.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
-        }
-
-        buildingInstance.name = mainBase ? "MainBase" : "Building";
-
-        // ✅ لا نغير Layer (عشان الكاميرا تشوفه أكيد)
-        buildingInstance.layer = gameObject.layer;
-
-        // ✅ نخليه ما يلقط الضغط: نشيل Collider
-        var col = buildingInstance.GetComponent<Collider>();
-        if (col != null) Destroy(col);
-
-        // لون حسب الفريق
-        var r = buildingInstance.GetComponent<Renderer>();
-        if (r != null)
-        {
-            if (owner == Team.A) r.material.color = new Color(0.3f, 0.6f, 1f);
-            else if (owner == Team.B) r.material.color = new Color(1f, 0.35f, 0.35f);
-            else r.material.color = Color.white;
-        }
+        // ✅ لا نخرب الضغط: شيل كل Colliders داخل الموديل
+        RemoveAllColliders(buildingInstance);
 
         ApplyVisual();
+    }
+
+    private void RemoveAllColliders(GameObject root)
+    {
+        var cols = root.GetComponentsInChildren<Collider>(true);
+        for (int i = 0; i < cols.Length; i++)
+            Destroy(cols[i]);
     }
 }
