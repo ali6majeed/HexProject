@@ -10,56 +10,66 @@ public class GameOverManager : MonoBehaviour
     public string mainBaseAName = "MainBase_A";
     public string mainBaseBName = "MainBase_B";
 
+    [Header("Account Reward")]
+    public int winRewardGold = 20;
+
     private bool ended;
+    private bool lastResultWon;
+    private bool rewardClaimed;
 
     private void Awake()
     {
-        // Ensure normal speed when starting scene
         Time.timeScale = 1f;
+        AccountWallet.EnsureExists();
     }
 
     private void Update()
     {
         if (ended) return;
 
-        // MainBase objects are destroyed when HP reaches 0 (in your project they "disappear")
         bool aAlive = GameObject.Find(mainBaseAName) != null;
         bool bAlive = GameObject.Find(mainBaseBName) != null;
 
         if (!aAlive && bAlive)
-        {
             EndGame(playerWon: false);
-        }
         else if (!bAlive && aAlive)
-        {
             EndGame(playerWon: true);
-        }
         else if (!aAlive && !bAlive)
-        {
-            // Rare case: both destroyed same frame
             EndGame(playerWon: false);
-        }
     }
 
     private void EndGame(bool playerWon)
     {
         ended = true;
+        lastResultWon = playerWon;
+        rewardClaimed = false;
 
-        // Freeze the match
         Time.timeScale = 0f;
 
         if (gameOverUI != null)
-            gameOverUI.Show(playerWon, Restart);
+            gameOverUI.Show(playerWon, Restart, BackHome);
         else
             Debug.LogWarning("GameOverUI is not assigned in GameOverManager.");
     }
 
     public void Restart()
     {
-        // Unfreeze before reloading
         Time.timeScale = 1f;
-
         var scene = SceneManager.GetActiveScene();
         SceneManager.LoadScene(scene.buildIndex);
+    }
+
+    public void BackHome()
+    {
+        // Ì„‰⁄ «· ﬂ—«—
+        if (!rewardClaimed && lastResultWon)
+        {
+            rewardClaimed = true;
+            AccountWallet.EnsureExists();
+            AccountWallet.I.AddGold(winRewardGold);
+        }
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("HomeScene");
     }
 }
