@@ -11,6 +11,10 @@ public class GameManager : MonoBehaviour
     [Header("Income From MainBase")]
     public int incomePerMainBasePerSecond = 5;
 
+    [Header("Income From Gold Mines (auto)")]
+    [SerializeField] private int mineIncomeA = 0;
+    [SerializeField] private int mineIncomeB = 0;
+
     [Header("Selection")]
     public Tile selectedTile;
 
@@ -31,8 +35,9 @@ public class GameManager : MonoBehaviour
             int basesA = CountMainBases(Team.A);
             int basesB = CountMainBases(Team.B);
 
-            teamAGold += basesA * incomePerMainBasePerSecond;
-            teamBGold += basesB * incomePerMainBasePerSecond;
+            // ✅ Base Income (MainBase) + ✅ Mine Income (Stacking)
+            teamAGold += (basesA * incomePerMainBasePerSecond) + mineIncomeA;
+            teamBGold += (basesB * incomePerMainBasePerSecond) + mineIncomeB;
         }
     }
 
@@ -55,6 +60,31 @@ public class GameManager : MonoBehaviour
         }
 
         return count;
+    }
+
+    // ✅ Gold Mine Income Register/Unregister
+    public void RegisterGoldMine(GoldMineBuilding mine)
+    {
+        if (mine == null) return;
+
+        int inc = Mathf.Max(0, mine.incomePerSecond);
+
+        if (mine.ownerTeam == Team.A) mineIncomeA += inc;
+        else if (mine.ownerTeam == Team.B) mineIncomeB += inc;
+    }
+
+    public void UnregisterGoldMine(GoldMineBuilding mine)
+    {
+        if (mine == null) return;
+
+        int inc = Mathf.Max(0, mine.incomePerSecond);
+
+        if (mine.ownerTeam == Team.A) mineIncomeA -= inc;
+        else if (mine.ownerTeam == Team.B) mineIncomeB -= inc;
+
+        // Safety: never go negative
+        if (mineIncomeA < 0) mineIncomeA = 0;
+        if (mineIncomeB < 0) mineIncomeB = 0;
     }
 
     public void SelectTile(Tile tile)

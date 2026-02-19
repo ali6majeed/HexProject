@@ -8,13 +8,17 @@ public class BuildingVisualLibrary : MonoBehaviour
     public GameObject mainBasePrefabA;
     public GameObject mainBasePrefabB;
 
-    [Header("Normal Building Prefabs (25 / 100)")]
+    [Header("Gold Mine Prefabs (Price 25)")]
+    public GameObject goldMinePrefabA;
+    public GameObject goldMinePrefabB;
+
+    [Header("Normal Building Prefabs (100 fallback etc.)")]
     public GameObject buildingPrefabA;
     public GameObject buildingPrefabB;
 
     [Header("COMMON Barracks Deck (Price 50) - pick random on build")]
-    public GameObject[] commonBarracksPrefabsA; // ÷⁄ 3 Àﬂ‰«  Â‰«
-    public GameObject[] commonBarracksPrefabsB; // ÷⁄ 3 Àﬂ‰«  Â‰«
+    public GameObject[] commonBarracksPrefabsA;
+    public GameObject[] commonBarracksPrefabsB;
 
     private void Awake()
     {
@@ -30,6 +34,13 @@ public class BuildingVisualLibrary : MonoBehaviour
     {
         if (team == Team.A) return mainBasePrefabA;
         if (team == Team.B) return mainBasePrefabB;
+        return null;
+    }
+
+    public GameObject GetGoldMine(Team team)
+    {
+        if (team == Team.A) return goldMinePrefabA;
+        if (team == Team.B) return goldMinePrefabB;
         return null;
     }
 

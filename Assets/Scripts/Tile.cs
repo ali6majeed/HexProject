@@ -36,8 +36,8 @@ public class Tile : MonoBehaviour
     public TilePriceLabel priceLabel;
 
     [Header("Spawn Tweaks")]
-    public float mainBaseExtraHeight = 0.15f;   // ارفعها لو تبغاه أعلى
-    public float buildingExtraHeight = 0.12f;   // ارفعها لو المباني تدخل بالبلاطة
+    public float mainBaseExtraHeight = 0.15f;
+    public float buildingExtraHeight = 0.12f;
 
     private GameObject buildingInstance;
 
@@ -131,16 +131,13 @@ public class Tile : MonoBehaviour
         hasBuilding = true;
         isMainBase = mainBase;
 
-        // ✅ حساب سطح البلاطة الصحيح
+        // ✅ Calculate top surface offset
         float topY = 0.0f;
         if (tileRenderer != null)
         {
             float worldTop = tileRenderer.bounds.max.y;
-
-            // لازم نستخدم X/Z حق البلاطة نفسها مو (0,0)
             Vector3 worldPointOnTop = new Vector3(transform.position.x, worldTop, transform.position.z);
             float localTop = transform.InverseTransformPoint(worldPointOnTop).y;
-
             topY = localTop;
         }
 
@@ -155,10 +152,17 @@ public class Tile : MonoBehaviour
         {
             int price = GetPrice();
 
-            if (price == 50)
+            // ✅ 25 = Gold Mine
+            if (price == 25)
+            {
+                if (lib != null) prefab = lib.GetGoldMine(owner);
+            }
+            // ✅ 50 = Common Barracks
+            else if (price == 50)
             {
                 if (lib != null) prefab = lib.GetRandomCommonBarracks50(owner);
             }
+            // ✅ Anything else fallback to normal building (100 for now)
             else
             {
                 if (lib != null) prefab = lib.GetNormalBuilding(owner);
@@ -195,8 +199,20 @@ public class Tile : MonoBehaviour
         }
         else
         {
-            if (GetPrice() == 50) EnsureBarracksComponents(buildingInstance);
-            else EnsureGenericBuildingHealth(buildingInstance);
+            int price = GetPrice();
+
+            if (price == 25)
+            {
+                EnsureGoldMineComponents(buildingInstance);
+            }
+            else if (price == 50)
+            {
+                EnsureBarracksComponents(buildingInstance);
+            }
+            else
+            {
+                EnsureGenericBuildingHealth(buildingInstance);
+            }
         }
 
         ApplyVisual();
@@ -215,6 +231,28 @@ public class Tile : MonoBehaviour
         var sp = go.GetComponent<MainBaseHeroSpawner>();
         if (sp == null) sp = go.AddComponent<MainBaseHeroSpawner>();
         sp.ownerTeam = owner;
+    }
+
+    private void EnsureGoldMineComponents(GameObject go)
+    {
+        // Health (destructible)
+        var ch = go.GetComponent<CombatHealth>();
+        if (ch == null) ch = go.AddComponent<CombatHealth>();
+        ch.ownerTeam = owner;
+        ch.maxHP = 90;
+        ch.defense = 1;
+        ch.ResetHP();
+
+        // Income
+        var mine = go.GetComponent<GoldMineBuilding>();
+        if (mine == null) mine = go.AddComponent<GoldMineBuilding>();
+
+        // ✅ Take income from prefab (Inspector). Only set default if invalid.
+        if (mine.incomePerSecond <= 0)
+            mine.incomePerSecond = 1;
+
+        // ✅ Set team + register income
+        mine.Init(owner);
     }
 
     private void EnsureBarracksComponents(GameObject go)
