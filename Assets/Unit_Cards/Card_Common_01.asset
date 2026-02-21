@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Card_Common_01
   m_EditorClassIdentifier: 
   cardId: unit_001
-  displayName: Unit
+  displayName: Swordsman
   tier: 0
   requiredTilePrice: 50
   unitPrefab: {fileID: 1461088520203979819, guid: 07239e15bbee5f24fb5ea6acbf55fa05,

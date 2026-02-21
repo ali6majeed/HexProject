@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Card_Epic_01
   m_EditorClassIdentifier: 
   cardId: unit_001
-  displayName: Unit
+  displayName: DragonKnight
   tier: 2
   requiredTilePrice: 250
   unitPrefab: {fileID: 1461088520203979819, guid: 03c71bb0bfdce724a92c8edde965e533,

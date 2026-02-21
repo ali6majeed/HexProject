@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Card_Rare_01
   m_EditorClassIdentifier: 
   cardId: unit_001
-  displayName: Unit
+  displayName: Mage
   tier: 1
   requiredTilePrice: 100
   unitPrefab: {fileID: 1461088520203979819, guid: 22e363a45708f5c499e3919d9947b91a,
