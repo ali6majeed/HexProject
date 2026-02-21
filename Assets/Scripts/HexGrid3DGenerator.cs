@@ -22,7 +22,6 @@ public class HexGrid3DGenerator : MonoBehaviour
 
     public void Generate()
     {
-        // تنظيف القديم
         for (int i = transform.childCount - 1; i >= 0; i--)
             Destroy(transform.GetChild(i).gameObject);
 
@@ -37,7 +36,6 @@ public class HexGrid3DGenerator : MonoBehaviour
 
         Tile[,] grid = new Tile[width, height];
 
-        // توليد البلاطات وتقسيمها فريقين
         for (int y = 0; y < height; y++)
         {
             for (int x = 0; x < width; x++)
@@ -53,14 +51,11 @@ public class HexGrid3DGenerator : MonoBehaviour
                 if (tile != null)
                 {
                     tile.SetCoords(x, y);
-
-                    // تقسيم الخريطة فريقين
                     tile.SetOwner((y < mid) ? Team.A : Team.B);
 
                     tile.tileType = PickType();
                     tile.RefreshPriceLabel();
 
-                    // نخفي الأرقام افتراضياً
                     tile.ShowPrice(false);
 
                     tile.hasBuilding = false;
@@ -73,17 +68,12 @@ public class HexGrid3DGenerator : MonoBehaviour
             }
         }
 
-        // تأكد من وجود HexGridManager (كمكوّن)
         if (HexGridManager.I == null)
             gameObject.AddComponent<HexGridManager>();
 
         HexGridManager.I.Register(grid, width, height);
 
-        // ===============================
-        // ✅ مباني البداية للفريقين
-        // ===============================
-
-        // مبنى البداية للاعب (A) تحت
+        // MainBase A
         int baseAX = width / 2;
         int baseAY = 1;
         Tile baseA = grid[baseAX, baseAY];
@@ -93,10 +83,10 @@ public class HexGrid3DGenerator : MonoBehaviour
             baseA.isMainBase = true;
             baseA.SetOwner(Team.A);
             baseA.ApplyVisual();
-            baseA.SpawnBuilding(true); // مبنى رئيسي
+            baseA.SpawnBuilding(true);
         }
 
-        // مبنى البداية للخصم (B) فوق
+        // MainBase B
         int baseBX = width / 2;
         int baseBY = height - 2;
         Tile baseB = grid[baseBX, baseBY];
@@ -106,10 +96,9 @@ public class HexGrid3DGenerator : MonoBehaviour
             baseB.isMainBase = true;
             baseB.SetOwner(Team.B);
             baseB.ApplyVisual();
-            baseB.SpawnBuilding(true); // مبنى رئيسي
+            baseB.SpawnBuilding(true);
         }
 
-        // تحديث الرينج
         HexGridManager.I.RecomputePurchasable();
     }
 
@@ -119,8 +108,15 @@ public class HexGrid3DGenerator : MonoBehaviour
             return TileType.Random25;
 
         int r = Random.Range(0, 100);
+
+        // توزيع بسيط (تقدر تغيّره لاحقاً):
+        // 60% => 25
+        // 25% => 50
+        // 10% => 100
+        // 5%  => 250
         if (r < 60) return TileType.Random25;
-        if (r < 90) return TileType.Guaranteed50;
-        return TileType.Guaranteed100;
+        if (r < 85) return TileType.Guaranteed50;
+        if (r < 95) return TileType.Guaranteed100;
+        return TileType.Guaranteed250;
     }
 }

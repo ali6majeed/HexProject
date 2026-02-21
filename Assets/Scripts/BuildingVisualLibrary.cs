@@ -12,13 +12,21 @@ public class BuildingVisualLibrary : MonoBehaviour
     public GameObject goldMinePrefabA;
     public GameObject goldMinePrefabB;
 
-    [Header("Normal Building Prefabs (100 fallback etc.)")]
+    [Header("Normal Building Prefabs (fallback)")]
     public GameObject buildingPrefabA;
     public GameObject buildingPrefabB;
 
     [Header("COMMON Barracks Deck (Price 50) - pick random on build")]
     public GameObject[] commonBarracksPrefabsA;
     public GameObject[] commonBarracksPrefabsB;
+
+    [Header("RARE Barracks Deck (Price 100) - optional")]
+    public GameObject[] rareBarracksPrefabsA;
+    public GameObject[] rareBarracksPrefabsB;
+
+    [Header("EPIC Barracks Deck (Price 250) - optional")]
+    public GameObject[] epicBarracksPrefabsA;
+    public GameObject[] epicBarracksPrefabsB;
 
     private void Awake()
     {
@@ -53,9 +61,28 @@ public class BuildingVisualLibrary : MonoBehaviour
 
     public GameObject GetRandomCommonBarracks50(Team team)
     {
+        return GetRandomFromPool(team, commonBarracksPrefabsA, commonBarracksPrefabsB);
+    }
+
+    public GameObject GetRandomRareBarracks100(Team team)
+    {
+        // ·Ê „« —»ÿ  Rare pools° ‰Œ·ÌÂ«  —Ã⁄ common (⁄‘«‰ „« Ì’Ì— null)
+        var p = GetRandomFromPool(team, rareBarracksPrefabsA, rareBarracksPrefabsB);
+        return p != null ? p : GetRandomCommonBarracks50(team);
+    }
+
+    public GameObject GetRandomEpicBarracks250(Team team)
+    {
+        // ·Ê „« —»ÿ  Epic pools° ‰Œ·ÌÂ«  —Ã⁄ common
+        var p = GetRandomFromPool(team, epicBarracksPrefabsA, epicBarracksPrefabsB);
+        return p != null ? p : GetRandomCommonBarracks50(team);
+    }
+
+    private GameObject GetRandomFromPool(Team team, GameObject[] poolA, GameObject[] poolB)
+    {
         GameObject[] pool = null;
-        if (team == Team.A) pool = commonBarracksPrefabsA;
-        else if (team == Team.B) pool = commonBarracksPrefabsB;
+        if (team == Team.A) pool = poolA;
+        else if (team == Team.B) pool = poolB;
 
         if (pool == null || pool.Length == 0) return null;
         int idx = Random.Range(0, pool.Length);

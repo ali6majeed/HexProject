@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a91ac91a3ba5ecc41ade9c95c333fb79, type: 3}
+  m_Name: Card_Common_01
+  m_EditorClassIdentifier: 
+  cardId: unit_001
+  displayName: Unit
+  tier: 0
+  requiredTilePrice: 50
+  unitPrefab: {fileID: 1461088520203979819, guid: 07239e15bbee5f24fb5ea6acbf55fa05,
+    type: 3}
+  barracksPrefab: {fileID: 4847131054248282163, guid: 6fd2924d57b7b8943b544cdba9cb2224,
+    type: 3}
+  spawnInterval: 2
+  hp: 30
+  defense: 0
+  attack: 10
+  moveSpeed: 2.2
+  aggroRange: 4.5
+  attackRange: 0.9
+  attackEverySeconds: 0.6

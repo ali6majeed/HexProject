@@ -6,7 +6,8 @@ public enum TileType
 {
     Random25,
     Guaranteed50,
-    Guaranteed100
+    Guaranteed100,
+    Guaranteed250
 }
 
 public class Tile : MonoBehaviour
@@ -96,6 +97,7 @@ public class Tile : MonoBehaviour
             case TileType.Random25: return 25;
             case TileType.Guaranteed50: return 50;
             case TileType.Guaranteed100: return 100;
+            case TileType.Guaranteed250: return 250;
             default: return 25;
         }
     }
@@ -118,6 +120,14 @@ public class Tile : MonoBehaviour
             priceLabel.gameObject.SetActive(show);
     }
 
+    /// <summary>
+    /// Spawns main base or building based on tile price.
+    /// Prices:
+    /// 25  -> Gold Mine
+    /// 50  -> Common card barracks (from deck)
+    /// 100 -> Rare card barracks (from deck)
+    /// 250 -> Epic card barracks (from deck)
+    /// </summary>
     public void SpawnBuilding(bool mainBase)
     {
         Debug.Log($"SpawnBuilding CALLED on tile ({X},{Y}) mainBase={mainBase} owner={owner}", this);
@@ -131,7 +141,7 @@ public class Tile : MonoBehaviour
         hasBuilding = true;
         isMainBase = mainBase;
 
-        // ✅ Calculate top surface offset
+        // Find tile top surface height
         float topY = 0.0f;
         if (tileRenderer != null)
         {
@@ -144,31 +154,46 @@ public class Tile : MonoBehaviour
         GameObject prefab = null;
         var lib = BuildingVisualLibrary.Instance;
 
+        int price = GetPrice();
+
+        // --- MAIN BASE ---
         if (mainBase)
         {
             if (lib != null) prefab = lib.GetMainBase(owner);
         }
         else
         {
-            int price = GetPrice();
-
-            // ✅ 25 = Gold Mine
+            // --- 25 => Gold Mine ---
             if (price == 25)
             {
                 if (lib != null) prefab = lib.GetGoldMine(owner);
             }
-            // ✅ 50 = Common Barracks
-            else if (price == 50)
+            // --- 50/100/250 => Barracks from Deck Card ---
+            else if (price == 50 || price == 100 || price == 250)
             {
-                if (lib != null) prefab = lib.GetRandomCommonBarracks50(owner);
+                UnitCard card = null;
+                if (BattleLoadoutRuntime.I != null)
+                    card = BattleLoadoutRuntime.I.GetCardByPrice(price);
+
+                // إذا ما فيه كرت مختار، نسوي fallback لثكنة عادية (عشان ما يوقف اللعب)
+                if (card != null && card.barracksPrefab != null)
+                {
+                    prefab = card.barracksPrefab;
+                }
+                else
+                {
+                    // fallback: common barracks (قديمة) لو موجودة
+                    if (lib != null) prefab = lib.GetRandomCommonBarracks50(owner);
+                }
             }
-            // ✅ Anything else fallback to normal building (100 for now)
             else
             {
+                // أي أسعار ثانية
                 if (lib != null) prefab = lib.GetNormalBuilding(owner);
             }
         }
 
+        // Instantiate
         if (prefab == null)
         {
             buildingInstance = GameObject.CreatePrimitive(mainBase ? PrimitiveType.Cylinder : PrimitiveType.Cube);
@@ -191,23 +216,23 @@ public class Tile : MonoBehaviour
             buildingInstance.name = (owner == Team.A) ? "MainBase_A" : "MainBase_B";
         }
 
+        // Remove colliders from visuals (عشان ما تخرب الضغط على البلاطات)
         RemoveAllColliders(buildingInstance);
 
+        // Add/ensure components
         if (mainBase)
         {
             EnsureMainBaseComponents(buildingInstance);
         }
         else
         {
-            int price = GetPrice();
-
             if (price == 25)
             {
                 EnsureGoldMineComponents(buildingInstance);
             }
-            else if (price == 50)
+            else if (price == 50 || price == 100 || price == 250)
             {
-                EnsureBarracksComponents(buildingInstance);
+                EnsureBarracksComponentsFromDeck(buildingInstance, price);
             }
             else
             {
@@ -235,7 +260,6 @@ public class Tile : MonoBehaviour
 
     private void EnsureGoldMineComponents(GameObject go)
     {
-        // Health (destructible)
         var ch = go.GetComponent<CombatHealth>();
         if (ch == null) ch = go.AddComponent<CombatHealth>();
         ch.ownerTeam = owner;
@@ -243,27 +267,32 @@ public class Tile : MonoBehaviour
         ch.defense = 1;
         ch.ResetHP();
 
-        // Income
         var mine = go.GetComponent<GoldMineBuilding>();
         if (mine == null) mine = go.AddComponent<GoldMineBuilding>();
 
-        // ✅ Take income from prefab (Inspector). Only set default if invalid.
         if (mine.incomePerSecond <= 0)
             mine.incomePerSecond = 1;
 
-        // ✅ Set team + register income
         mine.Init(owner);
     }
 
-    private void EnsureBarracksComponents(GameObject go)
+    private void EnsureBarracksComponentsFromDeck(GameObject go, int price)
     {
+        // Health (optional)
         var ch = go.GetComponent<CombatHealth>();
         if (ch == null) ch = go.AddComponent<CombatHealth>();
         ch.ownerTeam = owner;
 
+        // Get chosen card from deck
+        UnitCard card = null;
+        if (BattleLoadoutRuntime.I != null)
+            card = BattleLoadoutRuntime.I.GetCardByPrice(price);
+
+        // Ensure barracks script + init
         var b = go.GetComponent<BarracksBuilding>();
         if (b == null) b = go.AddComponent<BarracksBuilding>();
-        b.ownerTeam = owner;
+
+        b.Init(owner, card);
     }
 
     private void EnsureGenericBuildingHealth(GameObject go)
