@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Swordsman
   tier: 0
   requiredTilePrice: 50
-  unitPrefab: {fileID: 1461088520203979819, guid: 07239e15bbee5f24fb5ea6acbf55fa05,
+  unitPrefab: {fileID: 5090684936909300043, guid: f5523e4084cc2334ea5c8ab906af825b,
     type: 3}
   barracksPrefab: {fileID: 4847131054248282163, guid: 6fd2924d57b7b8943b544cdba9cb2224,
     type: 3}
@@ -24,7 +24,7 @@ MonoBehaviour:
   hp: 30
   defense: 0
   attack: 10
-  moveSpeed: 2.2
+  moveSpeed: 0.5
   aggroRange: 4.5
   attackRange: 0.9
   attackEverySeconds: 0.6

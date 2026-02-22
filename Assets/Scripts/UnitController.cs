@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 [RequireComponent(typeof(CombatHealth))]
 public class UnitController : MonoBehaviour
@@ -12,29 +12,37 @@ public class UnitController : MonoBehaviour
     public float moveSpeed = 2.2f;
     public float lifeTime = 30f;
 
+    [Header("Facing")]
+    [Tooltip("Rotation speed when turning to face the target")]
+    public float turnSpeed = 12f;
+
+    [Tooltip("If your model faces the wrong way, set this to 180 (or -180)")]
+    public float modelYawOffset = 0f; // Ø¬Ø±Ù‘Ø¨ 180 Ø¥Ø°Ø§ ÙŠØ·Ù„Ø¹ Ø¨Ø¸Ù‡Ø±Ù‡
+
     [Header("Combat")]
-    public float aggroRange = 4.5f;         // íÈÍË Úä ÃŞÑÈ åÏİ ÏÇÎáåÇ
-    public float attackRange = 0.9f;        // ãÏì ÇáÖÑÈÉ (Melee)
-    public float attackEverySeconds = 0.6f; // ÓÑÚÉ ÇáÖÑÈ
+    public float aggroRange = 4.5f;
+    public float attackRange = 0.9f;
+    public float attackEverySeconds = 0.6f;
 
     private CombatHealth myHealth;
     private CombatHealth currentTarget;
     private Transform enemyMainBase;
     private float attackTimer;
 
+    private UnitAnimationDriver animDriver;
+
     private void Awake()
     {
         myHealth = GetComponent<CombatHealth>();
+        animDriver = GetComponent<UnitAnimationDriver>();
     }
 
     private void Start()
     {
-        // ØÈŞ ÇáÓÊÇÊ Úáì CombatHealth
         myHealth.maxHP = hp;
         myHealth.defense = defense;
         myHealth.ResetHP();
 
-        // åÏİ äåÇÆí: MainBase ÇáÎÕã (ÅĞÇ ãÇ İíå ÃåÏÇİ ŞÑíÈÉ)
         string enemyBaseName = (myHealth.ownerTeam == Team.A) ? "MainBase_B" : "MainBase_A";
         var baseObj = GameObject.Find(enemyBaseName);
         if (baseObj != null) enemyMainBase = baseObj.transform;
@@ -46,39 +54,44 @@ public class UnitController : MonoBehaviour
     {
         if (myHealth.IsDead) return;
 
-        // 1) ÇãÓß åÏİ
+        // 1) Ø§Ù„ØªÙ‚Ø· Ù‡Ø¯Ù Ù‚Ø±ÙŠØ¨
         if (currentTarget == null || currentTarget.IsDead)
             currentTarget = FindNearestEnemyTargetWithinAggro();
 
-        // 2) ÅĞÇ ãÇ İíå åÏİ ŞÑíÈ -> ÇÊÌå ááÜMainBase
+        // 2) Ø¥Ø°Ø§ Ù…Ø§ ÙÙŠÙ‡ Ù‡Ø¯Ù: Ø§Ù…Ø´Ù Ù„Ù„Ù€MainBase
         if (currentTarget == null)
         {
             MoveTowardsEnemyMainBase();
             return;
         }
 
-        // 3) ÅĞÇ İíå åÏİ -> ÇŞÊÑÈ æÇÖÑÈ
         float dist = Vector3.Distance(transform.position, currentTarget.transform.position);
 
+        // Ø¥Ø°Ø§ Ø§Ø¨ØªØ¹Ø¯ Ø§Ù„Ù‡Ø¯Ù Ø¹Ù† Ù†Ø·Ø§Ù‚ Ø§Ù„Ø§Ù‡ØªÙ…Ø§Ù…
         if (dist > aggroRange)
         {
-            // ÎÑÌ ãä äØÇŞ ÇáÇåÊãÇã -> ÑÌøÚ ááÜMainBase
             currentTarget = null;
             MoveTowardsEnemyMainBase();
             return;
         }
 
+        // Ø§Ù‚ØªØ±Ø¨ Ù…Ù† Ø§Ù„Ù‡Ø¯Ù
         if (dist > attackRange)
         {
             MoveTowards(currentTarget.transform.position);
             return;
         }
 
-        // ÏÇÎá ãÏì ÇáÖÑÈ
+        // Ø¯Ø§Ø®Ù„ Ù…Ø¯Ù‰ Ø§Ù„Ø¶Ø±Ø¨Ø©: Ù„Ø§ ØªØªØ­Ø±ÙƒØŒ ÙÙ‚Ø· Ø§Ø¶Ø±Ø¨ ÙƒÙ„ Ù…Ø¯Ø©
         attackTimer += Time.deltaTime;
         if (attackTimer >= attackEverySeconds)
         {
             attackTimer = 0f;
+
+            // Ø´ØºÙ„ Ø£Ù†Ù…ÙŠØ´Ù† Ø§Ù„Ù‡Ø¬ÙˆÙ… ÙÙ‚Ø· ÙˆÙ‚Øª Ø§Ù„Ø¶Ø±Ø¨Ø©
+            if (animDriver != null)
+                animDriver.PlayAttack();
+
             currentTarget.TakeDamage(attack);
         }
     }
@@ -89,8 +102,8 @@ public class UnitController : MonoBehaviour
         float bestDist = float.MaxValue;
         Vector3 p = transform.position;
 
-        // ÈÓíØ ÇáÂä (æÈÚÏíä äØæÑå Layers/Pooling)
         CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
+
         for (int i = 0; i < all.Length; i++)
         {
             CombatHealth h = all[i];
@@ -119,7 +132,21 @@ public class UnitController : MonoBehaviour
 
     private void MoveTowards(Vector3 targetPos)
     {
-        targetPos.y = transform.position.y; // ËÈøÊ ÇáÇÑÊİÇÚ
+        // Ø«Ø¨Ù‘Øª Ø§Ù„Ø§Ø±ØªÙØ§Ø¹
+        targetPos.y = transform.position.y;
+
+        Vector3 dir = targetPos - transform.position;
+
+        // Ù„ÙÙ‘ Ø§Ù„ÙˆØ¬Ù‡ Ø¨Ø§ØªØ¬Ø§Ù‡ Ø§Ù„Ø­Ø±ÙƒØ©
+        if (dir.sqrMagnitude > 0.0001f)
+        {
+            Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
+            look *= Quaternion.Euler(0f, modelYawOffset, 0f); // Ø§Ø³ØªØ®Ø¯Ù… 180 Ø¥Ø°Ø§ Ø·Ø§Ù„Ø¹ Ø¨Ø§Ù„Ø¹ÙƒØ³
+
+            transform.rotation = Quaternion.Slerp(transform.rotation, look, turnSpeed * Time.deltaTime);
+        }
+
+        // Ø§Ù„Ø­Ø±ÙƒØ©
         transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
     }
 
