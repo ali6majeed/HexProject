@@ -1,12 +1,16 @@
 ﻿using UnityEngine;
 
+[DefaultExecutionOrder(1000)]
 public class BattleCameraDrag : MonoBehaviour
 {
-    [Header("Target / Pivot")]
-    public Transform target;
-    public float height = 7f;
-    public float distance = 7f;
-    public float pitch = 45f;
+    [Header("Pivot")]
+    public Transform pivot;                 // CameraPivot
+    public Transform startPivotLocal;       // StartPivot_A (مكان بداية اللاعب)
+    public bool snapPivotOnStart = true;
+
+    [Header("Lock Start (prevents any early overrides)")]
+    public bool lockStartForSeconds = true;
+    public float lockSeconds = 0.5f;
 
     [Header("Pan (Drag)")]
     public float panSpeed = 0.02f;
@@ -16,48 +20,79 @@ public class BattleCameraDrag : MonoBehaviour
     [Header("Zoom")]
     public bool enableZoom = true;
     public float zoomSpeed = 6f;
-    public float minDistance = 4f;
-    public float maxDistance = 14f;
+    public float minDistance = 6f;
+    public float maxDistance = 30f;
 
     [Header("Bounds (World)")]
     public bool useBounds = true;
     public Vector2 minXZ = new Vector2(-10f, -10f);
     public Vector2 maxXZ = new Vector2(10f, 10f);
 
-    Vector3 desiredTargetPos;
-    Vector3 velocity;
+    [Header("Look At Pivot")]
+    public bool lookAtPivot = true;
+
+    Vector3 desiredPivotPos;
+    Vector3 pivotVel;
     Vector3 lastMousePos;
+
+    // ✅ هذا هو السر: نخزن أوفست الكاميرا من الـ Pivot (يعني نفس “زومك” اللي ضبطته يدويًا)
+    Vector3 offset;
+    float lockTimer;
 
     void Start()
     {
-        if (target == null)
+        if (pivot == null)
         {
-            Debug.LogWarning("BattleCameraDrag: target is NULL. Assign HexGrid to target.");
-            desiredTargetPos = Vector3.zero;
+            Debug.LogWarning("BattleCameraDrag: pivot is NULL. Assign CameraPivot.");
+            return;
+        }
+
+        if (snapPivotOnStart && startPivotLocal != null)
+            pivot.position = startPivotLocal.position;
+
+        desiredPivotPos = pivot.position;
+
+        // خذ نفس الوضع الحالي للكاميرا كـ offset (بدون أي حسابات ثانية)
+        offset = transform.position - pivot.position;
+        ClampOffset();
+
+        lockTimer = lockStartForSeconds ? lockSeconds : 0f;
+
+        if (lookAtPivot)
+            transform.rotation = Quaternion.LookRotation(pivot.position - transform.position, Vector3.up);
+    }
+
+    void LateUpdate()
+    {
+        if (pivot == null) return;
+
+        if (lockTimer > 0f)
+        {
+            lockTimer -= Time.deltaTime;
+            desiredPivotPos = pivot.position; // قفل البداية
         }
         else
         {
-            desiredTargetPos = target.position;
+            HandlePan();
+            HandleZoom();
         }
-
-        UpdateCameraImmediate();
-    }
-
-    void Update()
-    {
-        HandlePan();
-        HandleZoom();
 
         if (useBounds)
         {
-            desiredTargetPos.x = Mathf.Clamp(desiredTargetPos.x, minXZ.x, maxXZ.x);
-            desiredTargetPos.z = Mathf.Clamp(desiredTargetPos.z, minXZ.y, maxXZ.y);
+            desiredPivotPos.x = Mathf.Clamp(desiredPivotPos.x, minXZ.x, maxXZ.x);
+            desiredPivotPos.z = Mathf.Clamp(desiredPivotPos.z, minXZ.y, maxXZ.y);
         }
 
-        if (target != null)
-            target.position = Vector3.SmoothDamp(target.position, desiredTargetPos, ref velocity, 1f / smooth);
+        pivot.position = Vector3.SmoothDamp(pivot.position, desiredPivotPos, ref pivotVel, 1f / smooth);
 
-        UpdateCamera();
+        Vector3 desiredCamPos = pivot.position + offset;
+        transform.position = Vector3.Lerp(transform.position, desiredCamPos, Time.deltaTime * smooth);
+
+        if (lookAtPivot)
+        {
+            Quaternion desiredRot = Quaternion.LookRotation(pivot.position - transform.position, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, desiredRot, Time.deltaTime * smooth);
+        }
     }
 
     void HandlePan()
@@ -73,8 +108,8 @@ public class BattleCameraDrag : MonoBehaviour
             Vector3 right = transform.right;
             Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
 
-            desiredTargetPos -= right * (delta.x * panSpeed);
-            desiredTargetPos -= forward * (delta.y * panSpeed);
+            desiredPivotPos -= right * (delta.x * panSpeed);
+            desiredPivotPos -= forward * (delta.y * panSpeed);
         }
 
         if (Input.touchCount == 1)
@@ -87,8 +122,8 @@ public class BattleCameraDrag : MonoBehaviour
                 Vector3 right = transform.right;
                 Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
 
-                desiredTargetPos -= right * (d.x * mobilePanSpeed);
-                desiredTargetPos -= forward * (d.y * mobilePanSpeed);
+                desiredPivotPos -= right * (d.x * mobilePanSpeed);
+                desiredPivotPos -= forward * (d.y * mobilePanSpeed);
             }
         }
     }
@@ -100,83 +135,17 @@ public class BattleCameraDrag : MonoBehaviour
         float scroll = Input.mouseScrollDelta.y;
         if (Mathf.Abs(scroll) > 0.001f)
         {
-            distance -= scroll * zoomSpeed * 0.2f;
-            distance = Mathf.Clamp(distance, minDistance, maxDistance);
-        }
-
-        if (Input.touchCount == 2)
-        {
-            Touch t0 = Input.GetTouch(0);
-            Touch t1 = Input.GetTouch(1);
-
-            Vector2 p0Prev = t0.position - t0.deltaPosition;
-            Vector2 p1Prev = t1.position - t1.deltaPosition;
-
-            float prevMag = (p0Prev - p1Prev).magnitude;
-            float currMag = (t0.position - t1.position).magnitude;
-
-            float diff = currMag - prevMag;
-
-            distance -= diff * (zoomSpeed * 0.001f);
-            distance = Mathf.Clamp(distance, minDistance, maxDistance);
+            float dist = offset.magnitude;
+            dist -= scroll * zoomSpeed * 0.2f;
+            dist = Mathf.Clamp(dist, minDistance, maxDistance);
+            offset = offset.normalized * dist;
         }
     }
 
-    void UpdateCamera()
+    void ClampOffset()
     {
-        Vector3 pivot = (target != null) ? target.position : desiredTargetPos;
-
-        Quaternion rot = Quaternion.Euler(pitch, 0f, 0f);
-        Vector3 offset = rot * new Vector3(0f, 0f, -distance);
-
-        Vector3 camPos = pivot + Vector3.up * height + offset;
-
-        transform.position = Vector3.Lerp(transform.position, camPos, Time.deltaTime * smooth);
-        transform.rotation = Quaternion.Slerp(transform.rotation, rot, Time.deltaTime * smooth);
-    }
-
-    void UpdateCameraImmediate()
-    {
-        Vector3 pivot = (target != null) ? target.position : desiredTargetPos;
-
-        Quaternion rot = Quaternion.Euler(pitch, 0f, 0f);
-        Vector3 offset = rot * new Vector3(0f, 0f, -distance);
-
-        transform.position = pivot + Vector3.up * height + offset;
-        transform.rotation = rot;
-    }
-
-    // ✅ فلترة: تجاهل أي Renderer على Layer 2 (Ignore Raycast) مثل مباني الـTile
-    public void SetBoundsFromChildren()
-    {
-        if (target == null) return;
-
-        Renderer[] rs = target.GetComponentsInChildren<Renderer>(true);
-
-        bool found = false;
-        Bounds b = new Bounds(Vector3.zero, Vector3.zero);
-
-        for (int i = 0; i < rs.Length; i++)
-        {
-            if (rs[i] == null) continue;
-
-            // تجاهل المباني (Layer 2)
-            if (rs[i].gameObject.layer == 2) continue;
-
-            if (!found)
-            {
-                b = rs[i].bounds;
-                found = true;
-            }
-            else
-            {
-                b.Encapsulate(rs[i].bounds);
-            }
-        }
-
-        if (!found) return;
-
-        minXZ = new Vector2(b.min.x, b.min.z);
-        maxXZ = new Vector2(b.max.x, b.max.z);
+        float dist = offset.magnitude;
+        dist = Mathf.Clamp(dist, minDistance, maxDistance);
+        offset = offset.normalized * dist;
     }
 }
