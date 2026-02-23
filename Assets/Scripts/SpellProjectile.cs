@@ -21,6 +21,10 @@ public class SpellProjectile : MonoBehaviour
     [Tooltip("0 = single target, >0 = AOE radius")]
     public float aoeRadius = 0f;
 
+    [Header("VFX")]
+    public GameObject impactPrefab;      // ÇäÝÌÇÑ ÚäÏ ÇáÇÕØÏÇã
+    public float impactLifeTime = 2.0f;  // æÞÊ ÍÐÝ ÇáÇäÝÌÇÑ
+
     private float alive;
 
     public void Init(Team owner, CombatHealth tgt, int dmg, float spd, float lt, float hitDist, float aimHeight, float aoe)
@@ -52,21 +56,25 @@ public class SpellProjectile : MonoBehaviour
 
         Vector3 aimPos = target.transform.position + Vector3.up * targetAimHeight;
 
-        // Move
         transform.position = Vector3.MoveTowards(transform.position, aimPos, speed * Time.deltaTime);
 
-        // Face travel direction
         Vector3 dir = (aimPos - transform.position);
         if (dir.sqrMagnitude > 0.0001f)
             transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
 
-        // Hit check (no collider needed)
         if (Vector3.Distance(transform.position, aimPos) <= hitDistance)
             Impact(aimPos);
     }
 
     private void Impact(Vector3 point)
     {
+        // Spawn impact VFX
+        if (impactPrefab != null)
+        {
+            GameObject fx = Instantiate(impactPrefab, point, Quaternion.identity);
+            Destroy(fx, impactLifeTime);
+        }
+
         if (aoeRadius <= 0f)
         {
             if (target != null && !target.IsDead && target.ownerTeam != ownerTeam)
