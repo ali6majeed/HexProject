@@ -16,11 +16,8 @@ public class UnitController : MonoBehaviour
     public float lifeTime = 30f;
 
     [Header("Facing")]
-    [Tooltip("Rotation speed when turning to face the target")]
     public float turnSpeed = 12f;
-
-    [Tooltip("If your model faces the wrong way, set this to 180 (or -180)")]
-    public float modelYawOffset = 0f; // جرّب 180 إذا يطلع بظهره
+    public float modelYawOffset = 0f;
 
     [Header("Combat")]
     public float aggroRange = 4.5f;
@@ -31,18 +28,21 @@ public class UnitController : MonoBehaviour
     public AttackMode attackMode = AttackMode.Melee;
 
     [Header("Ranged (Spell)")]
-    public SpellProjectile spellPrefab;     // Assign prefab here (for Amy)
-    public Transform spellSpawnPoint;       // Optional (hand point)
+    public SpellProjectile spellPrefab;
+    public Transform spellSpawnPoint;
     public float spellSpeed = 10f;
     public float spellLifeTime = 2.5f;
     public float spellHitDistance = 0.2f;
     public float spellAimHeight = 0.9f;
-
-    [Tooltip("Delay to match the cast animation moment")]
     public float castDelay = 0.15f;
-
-    [Tooltip("0 = single target, >0 = AOE radius")]
     public float spellAoeRadius = 0f;
+
+    [Header("Ranged (Cast VFX)")]
+    public GameObject castVfxPrefab;
+    public float castVfxLifeTime = 0.8f;
+    public Vector3 castVfxLocalOffset = Vector3.zero;
+    public float castVfxScale = 1f;
+    public bool parentCastVfxToSpawnPoint = true;
 
     private CombatHealth myHealth;
     private CombatHealth currentTarget;
@@ -73,102 +73,115 @@ public class UnitController : MonoBehaviour
 
     private void Update()
     {
-        if (myHealth.IsDead) return;
+        if (myHealth == null || myHealth.IsDead) return;
 
-        // 1) التقط هدف قريب
         if (currentTarget == null || currentTarget.IsDead)
             currentTarget = FindNearestEnemyTargetWithinAggro();
 
-        // 2) إذا ما فيه هدف: امشِ للـMainBase
         if (currentTarget == null)
         {
+            isCasting = false;
             MoveTowardsEnemyMainBase();
             return;
         }
 
         float dist = Vector3.Distance(transform.position, currentTarget.transform.position);
 
-        // إذا ابتعد الهدف عن نطاق الاهتمام
         if (dist > aggroRange)
         {
             currentTarget = null;
+            isCasting = false;
             MoveTowardsEnemyMainBase();
             return;
         }
 
-        // خلّ الوجه دايمًا على الهدف أثناء القتال (حتى لو واقف)
         FaceTowards(currentTarget.transform.position);
 
-        // اقترب من الهدف
         if (dist > attackRange)
         {
+            isCasting = false;
             MoveTowards(currentTarget.transform.position);
             return;
         }
 
-        // داخل مدى الهجوم/الكاست
         attackTimer += Time.deltaTime;
-        if (attackTimer >= attackEverySeconds && !isCasting)
+        if (attackTimer < attackEverySeconds) return;
+        attackTimer = 0f;
+
+        if (attackMode == AttackMode.Melee)
         {
-            attackTimer = 0f;
-
-            // شغل أنميشن الهجوم
-            if (animDriver != null)
-                animDriver.PlayAttack();
-
-            if (attackMode == AttackMode.Melee)
-            {
-                currentTarget.TakeDamage(attack);
-            }
-            else
-            {
-                StartCoroutine(CastSpell());
-            }
+            if (animDriver != null) animDriver.PlayAttack();
+            currentTarget.TakeDamage(attack);
+        }
+        else
+        {
+            if (isCasting) return;
+            StartCoroutine(CastSpellRoutine(currentTarget));
         }
     }
 
-    private IEnumerator CastSpell()
+    private IEnumerator CastSpellRoutine(CombatHealth target)
     {
         isCasting = true;
+
+        if (animDriver != null) animDriver.PlayAttack();
+
+        Transform sp = (spellSpawnPoint != null) ? spellSpawnPoint : transform;
+
+        // ✅ Cast VFX يلحق اليد
+        if (castVfxPrefab != null)
+        {
+            GameObject vfx;
+
+            if (parentCastVfxToSpawnPoint)
+            {
+                vfx = Instantiate(castVfxPrefab, sp);
+                vfx.transform.localPosition = castVfxLocalOffset;
+                vfx.transform.localRotation = Quaternion.identity;
+
+                if (castVfxScale != 1f)
+                    vfx.transform.localScale *= castVfxScale;
+            }
+            else
+            {
+                Vector3 pos = sp.TransformPoint(castVfxLocalOffset);
+                vfx = Instantiate(castVfxPrefab, pos, sp.rotation);
+
+                if (castVfxScale != 1f)
+                    vfx.transform.localScale *= castVfxScale;
+            }
+
+            Destroy(vfx, Mathf.Max(0.05f, castVfxLifeTime));
+        }
 
         if (castDelay > 0f)
             yield return new WaitForSeconds(castDelay);
 
-        if (myHealth == null || myHealth.IsDead)
+        if (myHealth == null || myHealth.IsDead || target == null || target.IsDead)
         {
             isCasting = false;
             yield break;
         }
 
-        if (currentTarget == null || currentTarget.IsDead)
-        {
-            isCasting = false;
-            yield break;
-        }
-
-        // لو ما ربطت prefab للحين، نخليه يضرب instant عشان ما يخرب
         if (spellPrefab == null)
         {
-            currentTarget.TakeDamage(attack);
+            Debug.LogWarning($"{name}: attackMode=Ranged لكن Spell Prefab مو متعيّن!");
             isCasting = false;
             yield break;
         }
 
-        Vector3 spawnPos = (spellSpawnPoint != null)
-            ? spellSpawnPoint.position
-            : (transform.position + Vector3.up * 1.1f);
+        Vector3 spawnPos = sp.position;
+        SpellProjectile proj = Instantiate(spellPrefab, spawnPos, Quaternion.identity);
 
-        SpellProjectile p = Instantiate(spellPrefab, spawnPos, transform.rotation);
-        p.Init(
-            myHealth.ownerTeam,
-            currentTarget,
-            attack,
-            spellSpeed,
-            spellLifeTime,
-            spellHitDistance,
-            spellAimHeight,
-            spellAoeRadius
-        );
+        proj.ownerTeam = myHealth.ownerTeam;
+        proj.target = target;
+        proj.damage = attack;
+
+        proj.speed = spellSpeed;
+        proj.lifeTime = spellLifeTime;
+        proj.hitDistance = spellHitDistance;
+        proj.targetAimHeight = spellAimHeight;
+        proj.aoeRadius = spellAoeRadius;
 
         isCasting = false;
     }
@@ -209,37 +222,26 @@ public class UnitController : MonoBehaviour
 
     private void MoveTowards(Vector3 targetPos)
     {
-        // ثبّت الارتفاع
-        targetPos.y = transform.position.y;
-
         Vector3 dir = targetPos - transform.position;
-
-        // لفّ الوجه باتجاه الحركة
-        FaceDirection(dir);
-
-        // الحركة
-        transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
-    }
-
-    private void FaceTowards(Vector3 worldPos)
-    {
-        Vector3 dir = worldPos - transform.position;
         dir.y = 0f;
-        FaceDirection(dir);
+
+        if (dir.sqrMagnitude < 0.0001f) return;
+
+        FaceTowards(targetPos);
+        transform.position += dir.normalized * moveSpeed * Time.deltaTime;
     }
 
-    private void FaceDirection(Vector3 dir)
+    private void FaceTowards(Vector3 targetPos)
     {
-        if (dir.sqrMagnitude <= 0.0001f) return;
+        Vector3 dir = targetPos - transform.position;
+        dir.y = 0f;
+
+        if (dir.sqrMagnitude < 0.0001f) return;
 
         Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
-        look *= Quaternion.Euler(0f, modelYawOffset, 0f);
+        Quaternion offset = Quaternion.Euler(0f, modelYawOffset, 0f);
+        Quaternion desired = look * offset;
 
-        transform.rotation = Quaternion.Slerp(transform.rotation, look, turnSpeed * Time.deltaTime);
-    }
-
-    public void SetTeam(Team t)
-    {
-        myHealth.ownerTeam = t;
+        transform.rotation = Quaternion.Slerp(transform.rotation, desired, turnSpeed * Time.deltaTime);
     }
 }

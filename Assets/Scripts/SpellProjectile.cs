@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 public class SpellProjectile : MonoBehaviour
@@ -21,9 +22,15 @@ public class SpellProjectile : MonoBehaviour
     [Tooltip("0 = single target, >0 = AOE radius")]
     public float aoeRadius = 0f;
 
+    [Tooltip("اختياري: خلي الضرر بس على لير الوحدات (إذا ما تبي، خله Everything)")]
+    public LayerMask damageLayers = ~0;
+
     [Header("VFX")]
-    public GameObject impactPrefab;      // ������ ��� ��������
-    public float impactLifeTime = 2.0f;  // ��� ��� ��������
+    public GameObject impactPrefab;      // انفجار عند الاصطدام
+    public float impactLifeTime = 2.0f;  // وقت حذف الانفجار
+
+    [Tooltip("يكبّر الانفجار حسب الـAOE (0 = لا تكبير)")]
+    public float impactScaleByAoe = 0.35f;
 
     private float alive;
 
@@ -72,6 +79,14 @@ public class SpellProjectile : MonoBehaviour
         if (impactPrefab != null)
         {
             GameObject fx = Instantiate(impactPrefab, point, Quaternion.identity);
+
+            // ✅ تكبير بصري لو AoE
+            if (aoeRadius > 0f && impactScaleByAoe > 0f)
+            {
+                float s = 1f + (aoeRadius * impactScaleByAoe);
+                fx.transform.localScale *= s;
+            }
+
             Destroy(fx, impactLifeTime);
         }
 
@@ -84,14 +99,18 @@ public class SpellProjectile : MonoBehaviour
             return;
         }
 
-        Collider[] hits = Physics.OverlapSphere(point, aoeRadius);
+        // ✅ AoE damage (مع منع تكرار الضربة)
+        Collider[] hits = Physics.OverlapSphere(point, aoeRadius, damageLayers, QueryTriggerInteraction.Ignore);
+
+        HashSet<CombatHealth> unique = new HashSet<CombatHealth>();
         for (int i = 0; i < hits.Length; i++)
         {
             var h = hits[i].GetComponentInParent<CombatHealth>();
             if (h == null || h.IsDead) continue;
             if (h.ownerTeam == ownerTeam) continue;
 
-            h.TakeDamage(damage);
+            if (unique.Add(h))
+                h.TakeDamage(damage);
         }
 
         Destroy(gameObject);
