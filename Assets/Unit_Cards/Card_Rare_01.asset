@@ -26,5 +26,5 @@ MonoBehaviour:
   attack: 13
   moveSpeed: 2.2
   aggroRange: 4.5
-  attackRange: 0.9
-  attackEverySeconds: 0.6
+  attackRange: 5
+  attackEverySeconds: 1

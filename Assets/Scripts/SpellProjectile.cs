@@ -1,0 +1,91 @@
+using UnityEngine;
+
+public class SpellProjectile : MonoBehaviour
+{
+    [Header("Runtime")]
+    public Team ownerTeam = Team.None;
+    public CombatHealth target;
+
+    [Header("Tuning")]
+    public int damage = 10;
+    public float speed = 10f;
+    public float lifeTime = 2.5f;
+
+    [Tooltip("How close before we consider it a hit")]
+    public float hitDistance = 0.2f;
+
+    [Tooltip("Aim a bit above target pivot")]
+    public float targetAimHeight = 0.9f;
+
+    [Header("Optional AOE")]
+    [Tooltip("0 = single target, >0 = AOE radius")]
+    public float aoeRadius = 0f;
+
+    private float alive;
+
+    public void Init(Team owner, CombatHealth tgt, int dmg, float spd, float lt, float hitDist, float aimHeight, float aoe)
+    {
+        ownerTeam = owner;
+        target = tgt;
+        damage = dmg;
+        speed = spd;
+        lifeTime = lt;
+        hitDistance = hitDist;
+        targetAimHeight = aimHeight;
+        aoeRadius = aoe;
+    }
+
+    private void Update()
+    {
+        alive += Time.deltaTime;
+        if (alive >= lifeTime)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        if (target == null || target.IsDead)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Vector3 aimPos = target.transform.position + Vector3.up * targetAimHeight;
+
+        // Move
+        transform.position = Vector3.MoveTowards(transform.position, aimPos, speed * Time.deltaTime);
+
+        // Face travel direction
+        Vector3 dir = (aimPos - transform.position);
+        if (dir.sqrMagnitude > 0.0001f)
+            transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+
+        // Hit check (no collider needed)
+        if (Vector3.Distance(transform.position, aimPos) <= hitDistance)
+            Impact(aimPos);
+    }
+
+    private void Impact(Vector3 point)
+    {
+        if (aoeRadius <= 0f)
+        {
+            if (target != null && !target.IsDead && target.ownerTeam != ownerTeam)
+                target.TakeDamage(damage);
+
+            Destroy(gameObject);
+            return;
+        }
+
+        Collider[] hits = Physics.OverlapSphere(point, aoeRadius);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            var h = hits[i].GetComponentInParent<CombatHealth>();
+            if (h == null || h.IsDead) continue;
+            if (h.ownerTeam == ownerTeam) continue;
+
+            h.TakeDamage(damage);
+        }
+
+        Destroy(gameObject);
+    }
+}

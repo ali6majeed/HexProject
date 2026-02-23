@@ -149,6 +149,16 @@ MonoBehaviour:
   aggroRange: 4.5
   attackRange: 0.9
   attackEverySeconds: 0.6
+  attackMode: 1
+  spellPrefab: {fileID: 2266793506972895727, guid: 04424de687daca2449da08e507942db4,
+    type: 3}
+  spellSpawnPoint: {fileID: 446622405826748314}
+  spellSpeed: 10
+  spellLifeTime: 2.5
+  spellHitDistance: 0.2
+  spellAimHeight: 0.9
+  castDelay: 0.15
+  spellAoeRadius: 0
 --- !u!114 &1390024356930325744
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -165,6 +175,37 @@ MonoBehaviour:
   isMovingParam: IsMoving
   attackTrigger: Attack
   moveEpsilon: 0.001
+--- !u!1 &1541556486854286398
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 446622405826748314}
+  m_Layer: 0
+  m_Name: CastPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &446622405826748314
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541556486854286398}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0, y: 0.212, z: -0.029}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5187814234902333764}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3705106545917525443
 GameObject:
   m_ObjectHideFlags: 0
@@ -287,7 +328,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6000407479487422213, guid: f1a9a18c5129b054a800c0e71420d9a1,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 446622405826748314}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f1a9a18c5129b054a800c0e71420d9a1, type: 3}
 --- !u!4 &1383117722780250538 stripped
@@ -299,6 +344,12 @@ Transform:
 --- !u!95 &5031082535994584016 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: f1a9a18c5129b054a800c0e71420d9a1,
+    type: 3}
+  m_PrefabInstance: {fileID: 1493905627689276993}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5187814234902333764 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6000407479487422213, guid: f1a9a18c5129b054a800c0e71420d9a1,
     type: 3}
   m_PrefabInstance: {fileID: 1493905627689276993}
   m_PrefabAsset: {fileID: 0}
