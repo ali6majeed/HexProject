@@ -1527,7 +1527,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 938684a73d451744ca079425db0b1d5e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  teamAGold: 200
+  teamAGold: 2000
   teamBGold: 200
   incomePerMainBasePerSecond: 1
   mineIncomeA: 0
