@@ -24,7 +24,7 @@ MonoBehaviour:
   hp: 35
   defense: 3
   attack: 13
-  moveSpeed: 2.2
+  moveSpeed: 1
   aggroRange: 4.5
   attackRange: 5
   attackEverySeconds: 1
