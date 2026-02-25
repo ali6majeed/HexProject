@@ -159,7 +159,7 @@ MonoBehaviour:
   spellLifeTime: 2.5
   spellHitDistance: 0.2
   spellAimHeight: 0.9
-  castDelay: 1
+  castDelay: 0.15
   spellAoeRadius: 1.5
   castVfxPrefab: {fileID: 1337198075554910, guid: f728739c99ed7274293db075fcd4ba4b,
     type: 3}
@@ -226,17 +226,17 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 4fd387f8584b57b46af5fc4bebe36332,
         type: 3}
       propertyPath: m_LocalScale.x
-      value: 3
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4fd387f8584b57b46af5fc4bebe36332,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 3
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4fd387f8584b57b46af5fc4bebe36332,
         type: 3}
       propertyPath: m_LocalScale.z
-      value: 3
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4fd387f8584b57b46af5fc4bebe36332,
         type: 3}
