@@ -24,6 +24,12 @@ public class UnitController : MonoBehaviour
     public float attackRange = 0.9f;
     public float attackEverySeconds = 0.6f;
 
+    [Tooltip("Prevents jitter at the edge of attack range (0.1 - 0.3 is good)")]
+    public float rangeHysteresis = 0.15f;
+
+    [Tooltip("If very close, don't rotate to avoid tiny direction flips")]
+    public float faceMinDistance = 0.08f;
+
     [Header("Attack Type")]
     public AttackMode attackMode = AttackMode.Melee;
 
@@ -75,35 +81,53 @@ public class UnitController : MonoBehaviour
     {
         if (myHealth == null || myHealth.IsDead) return;
 
-        if (currentTarget == null || currentTarget.IsDead)
-            currentTarget = FindNearestEnemyTargetWithinAggro();
+        // أثناء الكاست: لا تغيّر هدف/حركة (يمنع اللف اللانهائي)
+        if (isCasting)
+        {
+            if (currentTarget != null && !currentTarget.IsDead)
+                FaceTowards(currentTarget.transform.position);
+            return;
+        }
 
+        // تأكد من الهدف
+        if (currentTarget == null || currentTarget.IsDead)
+        {
+            currentTarget = FindNearestEnemyTargetWithinAggro();
+            attackTimer = 0f; // ✅ مهم عشان ما يصير "مرات يطول"
+        }
+
+        // إذا ما فيه هدف: امشِ للقاعدة
         if (currentTarget == null)
         {
-            isCasting = false;
+            attackTimer = 0f;
             MoveTowardsEnemyMainBase();
             return;
         }
 
         float dist = Vector3.Distance(transform.position, currentTarget.transform.position);
 
+        // لو خرج بعيد عن الأجرو، ارجع للقاعدة
         if (dist > aggroRange)
         {
             currentTarget = null;
-            isCasting = false;
+            attackTimer = 0f; // ✅
             MoveTowardsEnemyMainBase();
             return;
         }
 
+        // واجه الهدف
         FaceTowards(currentTarget.transform.position);
 
+        // ✅ التعديل المهم:
+        // إذا مو داخل مدى الهجوم -> طارد الهدف دايم (ما يقعد ينتظر)
         if (dist > attackRange)
         {
-            isCasting = false;
+            attackTimer = 0f;
             MoveTowards(currentTarget.transform.position);
             return;
         }
 
+        // داخل مدى الهجوم
         attackTimer += Time.deltaTime;
         if (attackTimer < attackEverySeconds) return;
         attackTimer = 0f;
@@ -115,20 +139,20 @@ public class UnitController : MonoBehaviour
         }
         else
         {
-            if (isCasting) return;
             StartCoroutine(CastSpellRoutine(currentTarget));
         }
     }
 
     private IEnumerator CastSpellRoutine(CombatHealth target)
     {
+        if (isCasting) yield break;
         isCasting = true;
 
         if (animDriver != null) animDriver.PlayAttack();
 
         Transform sp = (spellSpawnPoint != null) ? spellSpawnPoint : transform;
 
-        // ✅ Cast VFX يلحق اليد
+        // Cast VFX
         if (castVfxPrefab != null)
         {
             GameObject vfx;
@@ -170,8 +194,7 @@ public class UnitController : MonoBehaviour
             yield break;
         }
 
-        Vector3 spawnPos = sp.position;
-        SpellProjectile proj = Instantiate(spellPrefab, spawnPos, Quaternion.identity);
+        SpellProjectile proj = Instantiate(spellPrefab, sp.position, Quaternion.identity);
 
         proj.ownerTeam = myHealth.ownerTeam;
         proj.target = target;
@@ -186,12 +209,16 @@ public class UnitController : MonoBehaviour
         isCasting = false;
     }
 
+    // ✅ يفضّل الوحدات أولاً ثم الـMainBase
     private CombatHealth FindNearestEnemyTargetWithinAggro()
     {
-        CombatHealth best = null;
-        float bestDist = float.MaxValue;
-        Vector3 p = transform.position;
+        CombatHealth bestUnit = null;
+        float bestUnitDist = float.MaxValue;
 
+        CombatHealth bestBase = null;
+        float bestBaseDist = float.MaxValue;
+
+        Vector3 p = transform.position;
         CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
 
         for (int i = 0; i < all.Length; i++)
@@ -204,14 +231,27 @@ public class UnitController : MonoBehaviour
             float d = Vector3.Distance(p, h.transform.position);
             if (d > aggroRange) continue;
 
-            if (d < bestDist)
+            bool isMainBase = h.name.StartsWith("MainBase");
+
+            if (isMainBase)
             {
-                bestDist = d;
-                best = h;
+                if (d < bestBaseDist)
+                {
+                    bestBaseDist = d;
+                    bestBase = h;
+                }
+            }
+            else
+            {
+                if (d < bestUnitDist)
+                {
+                    bestUnitDist = d;
+                    bestUnit = h;
+                }
             }
         }
 
-        return best;
+        return (bestUnit != null) ? bestUnit : bestBase;
     }
 
     private void MoveTowardsEnemyMainBase()
@@ -227,7 +267,7 @@ public class UnitController : MonoBehaviour
 
         if (dir.sqrMagnitude < 0.0001f) return;
 
-        FaceTowards(targetPos);
+        // مهم: لا تنادي FaceTowards هنا
         transform.position += dir.normalized * moveSpeed * Time.deltaTime;
     }
 
@@ -236,7 +276,7 @@ public class UnitController : MonoBehaviour
         Vector3 dir = targetPos - transform.position;
         dir.y = 0f;
 
-        if (dir.sqrMagnitude < 0.0001f) return;
+        if (dir.magnitude < faceMinDistance) return;
 
         Quaternion look = Quaternion.LookRotation(dir.normalized, Vector3.up);
         Quaternion offset = Quaternion.Euler(0f, modelYawOffset, 0f);
