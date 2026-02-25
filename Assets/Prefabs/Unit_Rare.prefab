@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 1058408600101758954}
   - component: {fileID: 8492303896892029608}
   - component: {fileID: 1390024356930325744}
+  - component: {fileID: 5404661956422099768}
   m_Layer: 0
   m_Name: Unit_Rare
   m_TagString: Untagged
@@ -149,6 +150,8 @@ MonoBehaviour:
   aggroRange: 4.5
   attackRange: 0.9
   attackEverySeconds: 0.6
+  rangeHysteresis: 0.15
+  faceMinDistance: 0.08
   attackMode: 1
   spellPrefab: {fileID: 2266793506972895727, guid: 04424de687daca2449da08e507942db4,
     type: 3}
@@ -181,6 +184,33 @@ MonoBehaviour:
   isMovingParam: IsMoving
   attackTrigger: Attack
   moveEpsilon: 0.001
+--- !u!54 &5404661956422099768
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1461088520203979819}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1541556486854286398
 GameObject:
   m_ObjectHideFlags: 0
