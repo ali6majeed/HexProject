@@ -1218,11 +1218,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 093666025ae9301419e213d2949ce2e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tilePrefab: {fileID: 6080362345329121968, guid: 8875f7b051140be42980474a67c72283,
+  tilePrefab: {fileID: 6080362345329121968, guid: 17bc9c1a854672541bf8cad3abf6d1eb,
     type: 3}
-  width: 9
+  width: 16
   height: 16
-  hexRadius: 0.6
+  hexRadius: 0.55
   randomizePrices: 1
 --- !u!4 &625633179
 Transform:
