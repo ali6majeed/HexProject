@@ -42,10 +42,17 @@ public class Tile : MonoBehaviour
 
     private GameObject buildingInstance;
 
+    // --- NEW: MPB to avoid material instancing ---
+    private MaterialPropertyBlock mpb;
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+
     private void Awake()
     {
+        mpb = new MaterialPropertyBlock();
+
         if (tileRenderer == null)
-            tileRenderer = GetComponentInChildren<Renderer>(true);
+            tileRenderer = FindBestRenderer(transform);
 
         if (priceLabel == null)
             priceLabel = GetComponentInChildren<TilePriceLabel>(true);
@@ -59,6 +66,32 @@ public class Tile : MonoBehaviour
         purchasableFor = Team.None;
         purchasable = false;
         ShowPrice(false);
+    }
+
+    private Renderer FindBestRenderer(Transform root)
+    {
+        // نبي رندرر الموديل حق البلاطة، ونبعد PriceText
+        var rs = root.GetComponentsInChildren<Renderer>(true);
+        Renderer best = null;
+
+        for (int i = 0; i < rs.Length; i++)
+        {
+            var r = rs[i];
+            if (r == null) continue;
+
+            // استبعد أي رندرر تابع لليبل (PriceLabel/PriceText)
+            if (r.transform.GetComponentInParent<TilePriceLabel>(true) != null)
+                continue;
+
+            // إذا عنده MeshFilter ومِش، غالبًا هذا هو
+            var mf = r.GetComponent<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null)
+                return r;
+
+            if (best == null) best = r;
+        }
+
+        return best;
     }
 
     public void SetCoords(int x, int y)
@@ -87,7 +120,11 @@ public class Tile : MonoBehaviour
         if (hasBuilding)
             baseColor *= 0.65f;
 
-        tileRenderer.material.color = baseColor;
+        // --- NEW: set color via MPB (no material instances) ---
+        tileRenderer.GetPropertyBlock(mpb);
+        mpb.SetColor(BaseColorId, baseColor);
+        mpb.SetColor(ColorId, baseColor);
+        tileRenderer.SetPropertyBlock(mpb);
     }
 
     public int GetPrice()
@@ -175,20 +212,17 @@ public class Tile : MonoBehaviour
                 if (BattleLoadoutRuntime.I != null)
                     card = BattleLoadoutRuntime.I.GetCardByPrice(price);
 
-                // إذا ما فيه كرت مختار، نسوي fallback لثكنة عادية (عشان ما يوقف اللعب)
                 if (card != null && card.barracksPrefab != null)
                 {
                     prefab = card.barracksPrefab;
                 }
                 else
                 {
-                    // fallback: common barracks (قديمة) لو موجودة
                     if (lib != null) prefab = lib.GetRandomCommonBarracks50(owner);
                 }
             }
             else
             {
-                // أي أسعار ثانية
                 if (lib != null) prefab = lib.GetNormalBuilding(owner);
             }
         }
@@ -278,17 +312,14 @@ public class Tile : MonoBehaviour
 
     private void EnsureBarracksComponentsFromDeck(GameObject go, int price)
     {
-        // Health (optional)
         var ch = go.GetComponent<CombatHealth>();
         if (ch == null) ch = go.AddComponent<CombatHealth>();
         ch.ownerTeam = owner;
 
-        // Get chosen card from deck
         UnitCard card = null;
         if (BattleLoadoutRuntime.I != null)
             card = BattleLoadoutRuntime.I.GetCardByPrice(price);
 
-        // Ensure barracks script + init
         var b = go.GetComponent<BarracksBuilding>();
         if (b == null) b = go.AddComponent<BarracksBuilding>();
 
