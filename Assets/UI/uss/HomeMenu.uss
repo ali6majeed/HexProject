@@ -1,0 +1,76 @@
+/* ====== Battle Bar (bottom center) ====== */
+#BattleBar{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 70px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ====== Battle Button ====== */
+#BattleButton{
+    width: 260px;
+    height: 96px;
+    border-radius: 22px;
+    background-color: rgba(0,0,0,0.28);
+
+    position: relative; /* „Â„ ⁄‘«‰ «·”ÌÊ› absolute ÃÊ« Â */
+}
+
+/* «Œ›«¡ ﬂ·„… Button «·«› —«÷Ì… ≈–« ·”Â  ŸÂ— */
+#BattleButton .unity-text-element{
+    display: none;
+}
+
+/* ====== Swords ====== */
+#SwordL, #SwordR{
+    position: absolute;
+    width: 72px;
+    height: 72px;
+
+    /* ‰ﬁÿ… œÊ—«‰ „‰  Õ  */
+    transform-origin: 50% 100%;
+
+    transition-property: rotate, translate, scale;
+    transition-duration: 0.18s;
+    transition-timing-function: ease-out;
+}
+
+/* Ê÷⁄ «· ‘«»ﬂ («› —«÷Ì) */
+#SwordL { left: 50%; top: 50%; translate: -56px -36px; rotate: -35deg; scale: 1 1; }
+#SwordR { left: 50%; top: 50%; translate: -16px -36px; rotate:  35deg; scale: -1 1; } /* mirrored */
+
+/* Ê÷⁄ «·› Õ ·„« ‰÷Ì› class = open ⁄·Ï «·“— */
+#BattleButton.open #SwordL { rotate: -85deg; translate: -94px -44px; }
+#BattleButton.open #SwordR { rotate:  85deg; translate:  22px -44px; }
+#MainPanel{
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+
+    /* »ÌŒ·ÌÂ ›Ì «·‰’ */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#PvpButton{
+    width: 260px;
+    height: 90px;
+    border-radius: 22px;
+    background-color: rgba(0,0,0,0.30);
+    font-size: 28px;
+}
+
+#BackButton{
+    position: absolute;
+    left: 18px;
+    top: 110px;
+    width: 120px;
+    height: 52px;
+    border-radius: 14px;
+    background-color: rgba(0,0,0,0.22);
+}

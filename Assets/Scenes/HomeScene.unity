@@ -2195,6 +2195,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1177956757}
   - component: {fileID: 1177956756}
+  - component: {fileID: 1177956758}
+  - component: {fileID: 1177956759}
   m_Layer: 5
   m_Name: UIDocument
   m_TagString: Untagged
@@ -2234,6 +2236,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1177956758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1177956755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 837fbecd62590e24f8046425ca00f2b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  goldValueLabelName: GoldValue
+  battleButtonName: BattleButton
+  battleSceneName: BattleScene
+  useThousandsSeparator: 0
+--- !u!114 &1177956759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1177956755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e275eb88acf1d7c4abbb47ac47729885, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  battleButtonName: BattleButton
+  battleSceneName: BattleScene
+  animDelay: 0.22
+  previewOnly: 0
 --- !u!1 &1241595067
 GameObject:
   m_ObjectHideFlags: 0
