@@ -8,6 +8,19 @@ public class BattleCameraDrag : MonoBehaviour
     public Transform startPivotLocal;       // StartPivot_A (مكان بداية اللاعب)
     public bool snapPivotOnStart = true;
 
+    [Header("Start Offset (Inspector)")]
+    [Tooltip("If ON, camera offset will come from 'startOffset' instead of reading the scene transform.")]
+    public bool useInspectorStartOffset = true;
+
+    [Tooltip("Camera offset from pivot in WORLD space. Example: (0,10,-12)")]
+    public Vector3 startOffset = new Vector3(0f, 10f, -12f);
+
+    [Tooltip("Flip the offset 180 degrees around Y (useful for Team B / enemy side).")]
+    public bool flip180 = false;
+
+    [Tooltip("If ON, we force the camera position at Start to pivot + offset (no surprises).")]
+    public bool forceStartPosition = true;
+
     [Header("Lock Start (prevents any early overrides)")]
     public bool lockStartForSeconds = true;
     public float lockSeconds = 0.5f;
@@ -35,7 +48,7 @@ public class BattleCameraDrag : MonoBehaviour
     Vector3 pivotVel;
     Vector3 lastMousePos;
 
-    // ✅ هذا هو السر: نخزن أوفست الكاميرا من الـ Pivot (يعني نفس “زومك” اللي ضبطته يدويًا)
+    // offset from pivot
     Vector3 offset;
     float lockTimer;
 
@@ -52,9 +65,25 @@ public class BattleCameraDrag : MonoBehaviour
 
         desiredPivotPos = pivot.position;
 
-        // خذ نفس الوضع الحالي للكاميرا كـ offset (بدون أي حسابات ثانية)
-        offset = transform.position - pivot.position;
-        ClampOffset();
+        // ✅ Start offset logic
+        if (useInspectorStartOffset)
+        {
+            offset = startOffset;
+
+            if (flip180)
+                offset = new Vector3(-offset.x, offset.y, -offset.z);
+
+            ClampOffset();
+
+            if (forceStartPosition)
+                transform.position = pivot.position + offset;
+        }
+        else
+        {
+            // old behavior: read from scene camera position
+            offset = transform.position - pivot.position;
+            ClampOffset();
+        }
 
         lockTimer = lockStartForSeconds ? lockSeconds : 0f;
 
@@ -146,6 +175,7 @@ public class BattleCameraDrag : MonoBehaviour
     {
         float dist = offset.magnitude;
         dist = Mathf.Clamp(dist, minDistance, maxDistance);
+        if (dist < 0.001f) dist = minDistance;
         offset = offset.normalized * dist;
     }
 }

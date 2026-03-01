@@ -1014,6 +1014,10 @@ MonoBehaviour:
   pivot: {fileID: 130642641}
   startPivotLocal: {fileID: 2033098198}
   snapPivotOnStart: 1
+  useInspectorStartOffset: 1
+  startOffset: {x: 0, y: 10, z: -12}
+  flip180: 0
+  forceStartPosition: 1
   lockStartForSeconds: 1
   lockSeconds: 0.5
   panSpeed: 0.02
