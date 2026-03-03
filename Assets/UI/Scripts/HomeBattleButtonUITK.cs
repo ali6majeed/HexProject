@@ -1,3 +1,4 @@
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -8,20 +9,10 @@ public class HomeMenuControllerUITK : MonoBehaviour
 {
     [Header("UXML Names")]
     public string goldValueLabelName = "GoldValue";
-
-    [Tooltip("�� ������")]
     public string swordsButtonName = "BattleButton";
-
-    [Tooltip("����� ���� ��� �� ������ (����� ���� ���� BattleBar)")]
     public string landingPanelName = "BattleBar";
-
-    [Tooltip("���� ������ ��������")]
     public string mainPanelName = "MainPanel";
-
-    [Tooltip("�� PvP ���� MainPanel")]
     public string pvpButtonName = "PvpButton";
-
-    [Tooltip("�� ���� ���� MainPanel (�������)")]
     public string backButtonName = "BackButton";
 
     [Header("Scene")]
@@ -33,6 +24,10 @@ public class HomeMenuControllerUITK : MonoBehaviour
     [Header("Gold Format")]
     public bool useThousandsSeparator = false;
 
+    [Header("Behavior")]
+    [Tooltip("إذا ON: BattleBar (السيوف) ما يختفي حتى في MainPanel. يختفي فقط عند دخول المعركة.")]
+    public bool keepBattleBarVisible = true;
+
     private UIDocument uiDoc;
 
     private Label goldLabel;
@@ -43,7 +38,8 @@ public class HomeMenuControllerUITK : MonoBehaviour
     private VisualElement landingPanel;
     private VisualElement mainPanel;
 
-    private bool swordsClicked;
+    private Coroutine animRoutine;
+    private bool mainOpenedOnce;
 
     private void Awake()
     {
@@ -79,6 +75,12 @@ public class HomeMenuControllerUITK : MonoBehaviour
         if (swordsButton != null) swordsButton.clicked -= OnSwordsClicked;
         if (pvpButton != null) pvpButton.clicked -= OnPvpClicked;
         if (backButton != null) backButton.clicked -= OnBackClicked;
+
+        if (animRoutine != null)
+        {
+            StopCoroutine(animRoutine);
+            animRoutine = null;
+        }
     }
 
     private void CacheUI()
@@ -109,11 +111,12 @@ public class HomeMenuControllerUITK : MonoBehaviour
 
     private void ShowLanding()
     {
-        swordsClicked = false;
+        mainOpenedOnce = false;
 
         if (landingPanel != null) landingPanel.style.display = DisplayStyle.Flex;
         if (mainPanel != null) mainPanel.style.display = DisplayStyle.None;
 
+        // تأكد الزر قابل للضغط
         if (swordsButton != null)
         {
             swordsButton.RemoveFromClassList("open");
@@ -123,26 +126,82 @@ public class HomeMenuControllerUITK : MonoBehaviour
 
     private void ShowMainMenu()
     {
-        if (landingPanel != null) landingPanel.style.display = DisplayStyle.None;
-        if (mainPanel != null) mainPanel.style.display = DisplayStyle.Flex;
+        // BattleBar يبقى ظاهر إذا keepBattleBarVisible
+        if (landingPanel != null)
+            landingPanel.style.display = keepBattleBarVisible ? DisplayStyle.Flex : DisplayStyle.None;
+
+        if (mainPanel != null)
+        {
+            mainPanel.style.display = DisplayStyle.Flex;
+
+            // 🔥 مهم: خلي MainPanel ما يمسك الضغط (عشان ما يغطي السيوف)
+            mainPanel.pickingMode = PickingMode.Ignore;
+        }
+
+        // وخلي أزرار MainPanel تمسك الضغط عادي
+        if (pvpButton != null) pvpButton.pickingMode = PickingMode.Position;
+        if (backButton != null) backButton.pickingMode = PickingMode.Position;
+
+        // 🔥 خله قدام أي شيء
+        if (landingPanel != null) landingPanel.BringToFront();
     }
 
     private void OnSwordsClicked()
     {
         if (swordsButton == null) return;
-        if (swordsClicked) return;
 
-        swordsClicked = true;
+        // شغّل الأنميشن “كل مرة” حتى لو MainPanel مفتوح
+        PlaySwordsAnimation();
 
-        // ��� ���� ���� �����ݔ
-        swordsButton.AddToClassList("open");
-        swordsButton.SetEnabled(false);
-
-        // ��� ��������� ���� ������ ��������
-        swordsButton.schedule.Execute(() =>
+        // أول مرة فقط: بعد الانميشن افتح MainPanel
+        if (!mainOpenedOnce)
         {
-            ShowMainMenu();
-        }).ExecuteLater(Mathf.RoundToInt(swordsAnimDelay * 1000f));
+            mainOpenedOnce = true;
+
+            // افتح المين بعد نفس مدة الأنميشن
+            StartCoroutine(OpenMainAfterDelay());
+        }
+        else
+        {
+            // لو المين مفتوح، تأكد البار قدام
+            if (landingPanel != null) landingPanel.BringToFront();
+        }
+    }
+
+    private void PlaySwordsAnimation()
+    {
+        // وقف أي أنميشن شغال وابدأ من جديد
+        if (animRoutine != null)
+        {
+            StopCoroutine(animRoutine);
+            animRoutine = null;
+        }
+
+        animRoutine = StartCoroutine(ReplayOpenClass());
+    }
+
+    private IEnumerator ReplayOpenClass()
+    {
+        // 1) شيل الكلاس (حتى لو مو موجود)
+        swordsButton.RemoveFromClassList("open");
+
+        // 2) انتظر فريم واحد عشان الـ UI يحس بالتغيير
+        yield return null;
+
+        // 3) أضف الكلاس من جديد => الترانزيشن يعيد التشغيل
+        swordsButton.AddToClassList("open");
+
+        // 4) بعد مدة الأنميشن رجعه لوضعه الطبيعي
+        yield return new WaitForSecondsRealtime(swordsAnimDelay);
+        swordsButton.RemoveFromClassList("open");
+
+        animRoutine = null;
+    }
+
+    private IEnumerator OpenMainAfterDelay()
+    {
+        yield return new WaitForSecondsRealtime(swordsAnimDelay);
+        ShowMainMenu();
     }
 
     private void OnBackClicked()
