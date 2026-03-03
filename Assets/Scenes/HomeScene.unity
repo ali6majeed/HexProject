@@ -824,6 +824,7 @@ RectTransform:
   - {fileID: 1748914849}
   - {fileID: 633750984}
   - {fileID: 103435482}
+  - {fileID: 1251850685}
   - {fileID: 680102041}
   m_Father: {fileID: 2085459062}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -3502,8 +3503,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1251850685}
+  m_Children: []
   m_Father: {fileID: 682186326}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -5367,6 +5367,7 @@ GameObject:
   - component: {fileID: 442243723}
   - component: {fileID: 442243722}
   - component: {fileID: 442243724}
+  - component: {fileID: 442243725}
   m_Layer: 0
   m_Name: UIGlobal
   m_TagString: Untagged
@@ -5450,6 +5451,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b362926cab80be40a4335b5d4f54f22, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &442243725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442243721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 636bf714a3843654c8b162bf760284ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  goldText: {fileID: 1983674360}
+  modeText: {fileID: 0}
+  deckText: {fileID: 0}
 --- !u!1 &465643879
 GameObject:
   m_ObjectHideFlags: 0
@@ -8022,7 +8038,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 682186325}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -14336,11 +14352,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1584325025}
-  m_Father: {fileID: 306094972}
+  m_Father: {fileID: 85992066}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -5.5, y: -16.3}
+  m_AnchoredPosition: {x: -237.38947, y: -92.40001}
   m_SizeDelta: {x: 39.990005, y: 40.979996}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1251850686
@@ -24218,7 +24234,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 12456789
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 125cb55b44b24c4393181402bc6200e6, type: 2}
@@ -24245,7 +24261,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18.3
+  m_fontSize: 14
   m_fontSizeBase: 12.99
   m_fontWeight: 400
   m_enableAutoSizing: 1
