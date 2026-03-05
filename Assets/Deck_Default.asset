@@ -15,3 +15,13 @@ MonoBehaviour:
   selectedCommon: {fileID: 11400000, guid: 9a41efca1f1883148929172001824939, type: 2}
   selectedRare: {fileID: 11400000, guid: 719cc4a4eda144240a13f14a57896269, type: 2}
   selectedEpic: {fileID: 11400000, guid: ed32666d81ea74045b1fa04135f931a3, type: 2}
+  teamSlots:
+  - {fileID: 11400000, guid: 719cc4a4eda144240a13f14a57896269, type: 2}
+  - {fileID: 11400000, guid: ed32666d81ea74045b1fa04135f931a3, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  persistTeamSlots: 1

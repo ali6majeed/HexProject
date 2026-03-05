@@ -54,22 +54,24 @@ public class BarracksBuilding : MonoBehaviour
 
     private void SpawnUnitFromCard()
     {
+        HexUnitProgression.EnsureExists();
+
         Vector3 pos = spawnPoint != null ? spawnPoint.position : (transform.position + transform.forward * 1.2f);
         Quaternion rot = spawnPoint != null ? spawnPoint.rotation : transform.rotation;
 
         GameObject u = Instantiate(card.unitPrefab, pos, rot);
 
-        // team -> CombatHealth
         var ch = u.GetComponent<CombatHealth>();
         if (ch != null) ch.ownerTeam = ownerTeam;
 
-        // stats -> UnitController
         var uc = u.GetComponent<UnitController>();
         if (uc != null)
         {
-            uc.hp = card.hp;
-            uc.defense = card.defense;
-            uc.attack = card.attack;
+            int lvl = HexUnitProgression.I.GetLevel(card.cardId, 1);
+
+            uc.hp = card.GetHpAtLevel(lvl);
+            uc.defense = card.GetDefenseAtLevel(lvl);
+            uc.attack = card.GetAttackAtLevel(lvl);
 
             uc.moveSpeed = card.moveSpeed;
             uc.aggroRange = card.aggroRange;
