@@ -309,10 +309,6 @@ MonoBehaviour:
   tileRenderer: {fileID: 0}
   tileType: 0
   priceLabel: {fileID: 4018415465368234122}
-  neutralColor: {r: 0.32, g: 0.34, b: 0.38, a: 1}
-  teamAColor: {r: 0.1, g: 0.55, b: 1, a: 1}
-  teamBColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  keepMainBaseTileNeutral: 1
   mainBaseExtraHeight: 0.15
   buildingExtraHeight: 0.12
 --- !u!114 &8335870280428458841
@@ -414,7 +410,7 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 6349aa7c29591fd40a1ea74ab9ded637,
         type: 3}
       propertyPath: m_LocalScale.y
-      value: 1
+      value: 39.08
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 6349aa7c29591fd40a1ea74ab9ded637,
         type: 3}
