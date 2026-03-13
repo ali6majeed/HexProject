@@ -36,7 +36,7 @@ public class HexGridManager : MonoBehaviour
         return tiles[x, y];
     }
 
-    // odd-r neighbors (مطابق لطريقة التوليد عندك: صفوف y الفردية لها offsetX)
+    // odd-r neighbors
     public List<Tile> GetNeighbors(Tile t)
     {
         List<Tile> n = new List<Tile>(6);
@@ -63,8 +63,9 @@ public class HexGridManager : MonoBehaviour
     {
         if (tiles == null) return;
 
-        // 1) reset
+        // 1) Reset
         for (int y = 0; y < height; y++)
+        {
             for (int x = 0; x < width; x++)
             {
                 var t = tiles[x, y];
@@ -74,55 +75,86 @@ public class HexGridManager : MonoBehaviour
                 t.purchasable = false;
                 t.ShowPrice(false);
             }
+        }
 
-        // 2) فتح حول مباني Team.A (مع إظهار الأرقام)
-        OpenRingForTeam(Team.A, showPricesForTeamA: true);
+        // 2) افتح المحايد حول Team.A
+        MarkNeutralFrontierForTeam(Team.A);
 
-        // 3) فتح حول مباني Team.B (بدون أرقام)
-        OpenRingForTeam(Team.B, showPricesForTeamA: false);
-    }
+        // 3) افتح المحايد حول Team.B
+        MarkNeutralFrontierForTeam(Team.B);
 
-    private void OpenRingForTeam(Team team, bool showPricesForTeamA)
-    {
+        // 4) أظهر الأسعار فقط للاعب Team.A
         for (int y = 0; y < height; y++)
+        {
             for (int x = 0; x < width; x++)
             {
                 var t = tiles[x, y];
                 if (t == null) continue;
 
-                if (t.owner == team && t.hasBuilding)
+                if (t.purchasableFor == Team.A)
                 {
-                    foreach (var nt in GetNeighbors(t))
-                    {
-                        if (nt.owner == team && !nt.hasBuilding)
-                        {
-                            nt.purchasableFor = team;
+                    t.purchasable = true;
+                    t.RefreshPriceLabel();
+                    t.ShowPrice(true);
+                }
+                else
+                {
+                    t.purchasable = false;
+                    t.ShowPrice(false);
+                }
+            }
+        }
+    }
 
-                            if (team == Team.A)
-                            {
-                                nt.purchasable = true; // اللاعب يقدر يضغط
-                                nt.RefreshPriceLabel();
-                                nt.ShowPrice(showPricesForTeamA);
-                            }
-                            else
-                            {
-                                // الخصم AI فقط (بدون أرقام)
-                                nt.purchasable = false;
-                                nt.ShowPrice(false);
-                            }
-                        }
+    private void MarkNeutralFrontierForTeam(Team team)
+    {
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                var t = tiles[x, y];
+                if (t == null) continue;
+
+                // أي تايل مملوكة للفريق تعتبر نقطة توسع
+                if (t.owner != team || !t.hasBuilding)
+                    continue;
+
+                foreach (var nt in GetNeighbors(t))
+                {
+                    if (nt == null) continue;
+                    if (nt.hasBuilding) continue;
+
+                    // إذا التايل للخصم: ممنوع شراء
+                    if (nt.owner != Team.None && nt.owner != team) continue;
+
+                    // إذا التايل لك وفاضية: تظل قابلة للشراء لك
+                    if (nt.owner == team)
+                    {
+                        nt.purchasableFor = team;
+                        continue;
+                    }
+
+                    // إذا التايل محايدة: نفس منطق الفتح القديم
+                    if (nt.purchasableFor == Team.None)
+                    {
+                        nt.purchasableFor = team;
+                    }
+                    else if (nt.purchasableFor != team)
+                    {
+                        nt.purchasableFor = Team.None;
                     }
                 }
             }
+        }
     }
 
-    // للـAI: ما نعتمد على purchasable (هذي للضغط حق اللاعب)، نعتمد على purchasableFor
     public List<Tile> GetPurchasableTiles(Team team)
     {
         List<Tile> list = new List<Tile>();
         if (tiles == null) return list;
 
         for (int y = 0; y < height; y++)
+        {
             for (int x = 0; x < width; x++)
             {
                 var t = tiles[x, y];
@@ -131,6 +163,7 @@ public class HexGridManager : MonoBehaviour
                 if (t.purchasableFor == team && !t.hasBuilding)
                     list.Add(t);
             }
+        }
 
         return list;
     }

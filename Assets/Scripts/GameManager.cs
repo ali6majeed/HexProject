@@ -120,6 +120,8 @@ public class GameManager : MonoBehaviour
             teamBGold -= cost;
         }
 
+        tile.SetOwner(team);          // ✅ مهم جدًا
+
         tile.hasBuilding = true;      // ✅ يصير مركز توسعة
         tile.isMainBase = false;      // مو مبنى رئيسي
 

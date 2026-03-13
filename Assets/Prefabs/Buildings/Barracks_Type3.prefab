@@ -64,7 +64,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ownerTeam: 0
-  card: {fileID: 0}
+  card: {fileID: 11400000, guid: ed32666d81ea74045b1fa04135f931a3, type: 2}
   spawnPoint: {fileID: 0}
 --- !u!1001 &728489459676729504
 PrefabInstance:

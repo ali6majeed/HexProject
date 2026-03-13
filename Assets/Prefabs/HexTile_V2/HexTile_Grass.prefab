@@ -250,13 +250,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63d53b0988cbbce41849454a30b8d13f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  teamAColor: {r: 0.2, g: 0.55, b: 1, a: 1}
-  teamBColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  contestedColor: {r: 1, g: 0.85, b: 0.2, a: 1}
-  tintStrength: 0.85
-  targetRenderer: {fileID: 4149628754818544365}
-  colorProperty: _BaseColor
-  currentOwner: 0
 --- !u!1 &6080362345329121968
 GameObject:
   m_ObjectHideFlags: 0
@@ -316,6 +309,10 @@ MonoBehaviour:
   tileRenderer: {fileID: 0}
   tileType: 0
   priceLabel: {fileID: 4018415465368234122}
+  neutralColor: {r: 0.32, g: 0.34, b: 0.38, a: 1}
+  teamAColor: {r: 0.1, g: 0.55, b: 1, a: 1}
+  teamBColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  keepMainBaseTileNeutral: 1
   mainBaseExtraHeight: 0.15
   buildingExtraHeight: 0.12
 --- !u!114 &8335870280428458841
@@ -527,12 +524,6 @@ PrefabInstance:
 --- !u!4 &3016670135192340866 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6349aa7c29591fd40a1ea74ab9ded637,
-    type: 3}
-  m_PrefabInstance: {fileID: 3339389420675935849}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &4149628754818544365 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: 6349aa7c29591fd40a1ea74ab9ded637,
     type: 3}
   m_PrefabInstance: {fileID: 3339389420675935849}
   m_PrefabAsset: {fileID: 0}

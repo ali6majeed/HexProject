@@ -11,7 +11,7 @@ public enum UnitTier
 public class UnitCard : ScriptableObject
 {
     [Header("Identity")]
-    public string cardId = "unit_001";
+    public string cardId = "";
     public string displayName = "Unit";
 
     [Header("UI")]

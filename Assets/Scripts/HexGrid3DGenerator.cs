@@ -32,7 +32,7 @@ public class HexGrid3DGenerator : MonoBehaviour
         float gridHeightWorld = (height - 1) * h;
         Vector3 centerOffset = new Vector3(-gridWidthWorld / 2f, 0f, -gridHeightWorld / 2f);
 
-        int mid = height / 2;
+        
 
         Tile[,] grid = new Tile[width, height];
 
@@ -51,7 +51,7 @@ public class HexGrid3DGenerator : MonoBehaviour
                 if (tile != null)
                 {
                     tile.SetCoords(x, y);
-                    tile.SetOwner((y < mid) ? Team.A : Team.B);
+                    tile.SetOwner(Team.None);
 
                     tile.tileType = PickType();
                     tile.RefreshPriceLabel();

@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a91ac91a3ba5ecc41ade9c95c333fb79, type: 3}
   m_Name: Card_Rare_01
   m_EditorClassIdentifier: 
-  cardId: unit_001
+  cardId: mage_rare
   displayName: Mage
+  icon: {fileID: 0}
   tier: 1
   requiredTilePrice: 100
   unitPrefab: {fileID: 1461088520203979819, guid: 22e363a45708f5c499e3919d9947b91a,
@@ -28,3 +29,14 @@ MonoBehaviour:
   aggroRange: 4.5
   attackRange: 5
   attackEverySeconds: 1
+  maxLevel: 20
+  attackPercentPerLevel: 6
+  defensePercentPerLevel: 5
+  hpPercentPerLevel: 8
+  goldCostBase: 50
+  goldCostGrowth: 1.18
+  requireShards: 0
+  shardsCostBase: 5
+  shardsCostStep: 5
+  startsUnlocked: 1
+  unlockShardsRequired: 0
