@@ -21,11 +21,11 @@ MonoBehaviour:
     type: 3}
   barracksPrefab: {fileID: 6815847051009755276, guid: 28d669878f3b99f4a9ab664dced84b54,
     type: 3}
-  spawnInterval: 2
+  spawnInterval: 15
   hp: 35
   defense: 3
   attack: 13
-  moveSpeed: 1
+  moveSpeed: 0.6
   aggroRange: 4.5
   attackRange: 5
   attackEverySeconds: 1
