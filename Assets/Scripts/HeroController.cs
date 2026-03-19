@@ -3,23 +3,30 @@ using UnityEngine;
 [RequireComponent(typeof(CombatHealth))]
 public class HeroController : MonoBehaviour
 {
-    [Header("Hero Stats")]
-    public int attack = 25;
-    public int defense = 6;
-    public int hp = 220;
+    [Header("Hero Data")]
+    public HeroCard heroCard;
 
-    [Header("Movement")]
-    public float moveSpeed = 2.0f;
-
-    [Header("Combat")]
-    public float aggroRange = 6.0f;
-    public float attackRange = 1.0f;
-    public float attackEverySeconds = 0.55f;
+    [Header("Runtime State")]
+    [SerializeField] private bool abilityReady;
+    [SerializeField] private float abilityCooldownTimer;
 
     private CombatHealth myHealth;
     private CombatHealth currentTarget;
     private Transform enemyMainBase;
     private float attackTimer;
+
+    public bool IsAlive => myHealth != null && !myHealth.IsDead;
+    public bool AbilityReady => abilityReady;
+
+    public float AbilityChargeNormalized
+    {
+        get
+        {
+            if (heroCard == null) return 0f;
+            if (heroCard.abilityCooldown <= 0f) return 1f;
+            return Mathf.Clamp01(abilityCooldownTimer / heroCard.abilityCooldown);
+        }
+    }
 
     private void Awake()
     {
@@ -28,18 +35,17 @@ public class HeroController : MonoBehaviour
 
     private void Start()
     {
-        myHealth.maxHP = hp;
-        myHealth.defense = defense;
-        myHealth.ResetHP();
-
-        string enemyBaseName = (myHealth.ownerTeam == Team.A) ? "MainBase_B" : "MainBase_A";
-        var baseObj = GameObject.Find(enemyBaseName);
-        if (baseObj != null) enemyMainBase = baseObj.transform;
+        ApplyHeroData();
+        CacheEnemyMainBase();
+        ResetAbilityCooldown();
     }
 
     private void Update()
     {
-        if (myHealth.IsDead) return;
+        if (myHealth == null || myHealth.IsDead || heroCard == null)
+            return;
+
+        TickAbilityCooldown();
 
         if (currentTarget == null || currentTarget.IsDead)
             currentTarget = FindNearestEnemyTargetWithinAggro();
@@ -52,32 +58,55 @@ public class HeroController : MonoBehaviour
 
         float dist = Vector3.Distance(transform.position, currentTarget.transform.position);
 
-        if (dist > aggroRange)
+        if (dist > heroCard.aggroRange)
         {
             currentTarget = null;
             MoveTowardsEnemyMainBase();
             return;
         }
 
-        if (dist > attackRange)
+        if (dist > heroCard.attackRange)
         {
             MoveTowards(currentTarget.transform.position);
             return;
         }
 
         attackTimer += Time.deltaTime;
-        if (attackTimer >= attackEverySeconds)
+        if (attackTimer >= heroCard.attackEverySeconds)
         {
             attackTimer = 0f;
-            currentTarget.TakeDamage(attack);
+            currentTarget.TakeDamage(heroCard.attack);
         }
     }
 
-    private CombatHealth FindNearestEnemyTargetWithinAggro()
+    public void Initialize(HeroCard card, Team team)
     {
-        CombatHealth best = null;
-        float bestDist = float.MaxValue;
-        Vector3 p = transform.position;
+        heroCard = card;
+
+        if (myHealth == null)
+            myHealth = GetComponent<CombatHealth>();
+
+        myHealth.ownerTeam = team;
+        ApplyHeroData();
+        CacheEnemyMainBase();
+        ResetAbilityCooldown();
+    }
+
+    public bool CanUseAbility()
+    {
+        return IsAlive && heroCard != null && abilityReady;
+    }
+
+    public bool UseAbility()
+    {
+        if (!CanUseAbility()) return false;
+
+        abilityReady = false;
+        abilityCooldownTimer = 0f;
+
+        Vector3 center = transform.position;
+        float radius = Mathf.Max(0.1f, heroCard.abilityRadius);
+        int damage = Mathf.Max(1, heroCard.abilityDamage);
 
         CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
         for (int i = 0; i < all.Length; i++)
@@ -87,16 +116,108 @@ public class HeroController : MonoBehaviour
             if (h == myHealth) continue;
             if (h.ownerTeam == myHealth.ownerTeam) continue;
 
-            float d = Vector3.Distance(p, h.transform.position);
-            if (d > aggroRange) continue;
+            float d = Vector3.Distance(center, h.transform.position);
+            if (d <= radius)
+                h.TakeDamage(damage);
+        }
 
-            if (d < bestDist)
+        if (heroCard.abilityVfxPrefab != null)
+        {
+            GameObject vfx = Instantiate(
+                heroCard.abilityVfxPrefab,
+                transform.position + heroCard.abilityVfxLocalOffset,
+                Quaternion.identity);
+
+            Destroy(vfx, Mathf.Max(0.1f, heroCard.abilityVfxLifeTime));
+        }
+
+        return true;
+    }
+
+    private void TickAbilityCooldown()
+    {
+        if (abilityReady || heroCard == null) return;
+
+        if (heroCard.abilityCooldown <= 0f)
+        {
+            abilityCooldownTimer = 0f;
+            abilityReady = true;
+            return;
+        }
+
+        abilityCooldownTimer += Time.deltaTime;
+        if (abilityCooldownTimer >= heroCard.abilityCooldown)
+        {
+            abilityCooldownTimer = heroCard.abilityCooldown;
+            abilityReady = true;
+        }
+    }
+
+    private void ResetAbilityCooldown()
+    {
+        abilityCooldownTimer = 0f;
+        abilityReady = false;
+    }
+
+    private void ApplyHeroData()
+    {
+        if (heroCard == null || myHealth == null) return;
+
+        myHealth.maxHP = heroCard.hp;
+        myHealth.defense = heroCard.defense;
+        myHealth.ResetHP();
+    }
+
+    private void CacheEnemyMainBase()
+    {
+        if (myHealth == null) return;
+
+        string enemyBaseName = (myHealth.ownerTeam == Team.A) ? "MainBase_B" : "MainBase_A";
+        var baseObj = GameObject.Find(enemyBaseName);
+        enemyMainBase = baseObj != null ? baseObj.transform : null;
+    }
+
+    private CombatHealth FindNearestEnemyTargetWithinAggro()
+    {
+        CombatHealth bestUnit = null;
+        float bestUnitDist = float.MaxValue;
+
+        CombatHealth bestBase = null;
+        float bestBaseDist = float.MaxValue;
+
+        Vector3 p = transform.position;
+        CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
+
+        for (int i = 0; i < all.Length; i++)
+        {
+            CombatHealth h = all[i];
+            if (h == null || h.IsDead) continue;
+            if (h == myHealth) continue;
+            if (h.ownerTeam == myHealth.ownerTeam) continue;
+
+            float d = Vector3.Distance(p, h.transform.position);
+            if (d > heroCard.aggroRange) continue;
+
+            bool isMainBase = h.name.StartsWith("MainBase");
+            if (isMainBase)
             {
-                bestDist = d;
-                best = h;
+                if (d < bestBaseDist)
+                {
+                    bestBaseDist = d;
+                    bestBase = h;
+                }
+            }
+            else
+            {
+                if (d < bestUnitDist)
+                {
+                    bestUnitDist = d;
+                    bestUnit = h;
+                }
             }
         }
-        return best;
+
+        return bestUnit != null ? bestUnit : bestBase;
     }
 
     private void MoveTowardsEnemyMainBase()
@@ -107,12 +228,11 @@ public class HeroController : MonoBehaviour
 
     private void MoveTowards(Vector3 targetPos)
     {
-        targetPos.y = transform.position.y;
-        transform.position = Vector3.MoveTowards(transform.position, targetPos, moveSpeed * Time.deltaTime);
-    }
+        Vector3 dir = targetPos - transform.position;
+        dir.y = 0f;
 
-    public void SetTeam(Team t)
-    {
-        myHealth.ownerTeam = t;
+        if (dir.sqrMagnitude < 0.0001f) return;
+
+        transform.position += dir.normalized * heroCard.moveSpeed * Time.deltaTime;
     }
 }

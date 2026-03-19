@@ -6,47 +6,77 @@ public class MainBaseHeroSpawner : MonoBehaviour
     public Team ownerTeam = Team.None;
 
     [Header("Spawn")]
-    public GameObject heroPrefab; // ≈–« ›«÷Ì° Ì”ÊÌ Hero fallback (Capsule)
+    public Transform spawnPoint;
+    public GameObject fallbackHeroPrefab;
     public Vector3 localSpawnOffset = new Vector3(0f, 0.15f, -0.9f);
 
-    private bool spawned;
+    [Header("Runtime")]
+    [SerializeField] private bool deployedOnce;
+    [SerializeField] private HeroController currentHero;
 
-    private void Start()
+    public bool HasDeployedOnce => deployedOnce;
+    public bool HasLivingHero => currentHero != null && currentHero.IsAlive;
+    public HeroController CurrentHero => currentHero;
+
+    public bool CanDeploy(HeroCard heroCard)
     {
-        if (spawned) return;
-        spawned = true;
-
-        SpawnHeroOnce();
+        if (heroCard == null) return false;
+        if (ownerTeam == Team.None) return false;
+        if (deployedOnce) return false;
+        if (HasLivingHero) return false;
+        return true;
     }
 
-    private void SpawnHeroOnce()
+    public HeroController Deploy(HeroCard heroCard)
     {
+        if (!CanDeploy(heroCard)) return null;
+
+        GameObject prefab = heroCard.heroPrefab != null ? heroCard.heroPrefab : fallbackHeroPrefab;
         GameObject go;
 
-        if (heroPrefab != null)
+        if (prefab != null)
         {
-            go = Instantiate(heroPrefab);
+            go = Instantiate(prefab, GetSpawnPosition(), GetSpawnRotation());
         }
         else
         {
-            // fallback „ƒﬁ 
             go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.transform.position = GetSpawnPosition();
+            go.transform.rotation = GetSpawnRotation();
             go.name = "Hero_Fallback";
-            // ‰Œ·Ì «·ﬂÊ·Ìœ— „ÊÃÊœ Â‰« ⁄«œÌ („Ê „‘ﬂ·…) ·ﬂ‰ ‰ﬁœ— ‰‘Ì·Â ≈–« Êœﬂ
         }
 
-        go.transform.position = transform.TransformPoint(localSpawnOffset);
-        go.transform.rotation = Quaternion.identity;
-
-        //  √ﬂœ ›ÌÂ CombatHealth + HeroController
-        var ch = go.GetComponent<CombatHealth>();
+        CombatHealth ch = go.GetComponent<CombatHealth>();
         if (ch == null) ch = go.AddComponent<CombatHealth>();
         ch.ownerTeam = ownerTeam;
 
-        var hero = go.GetComponent<HeroController>();
+        HeroController hero = go.GetComponent<HeroController>();
         if (hero == null) hero = go.AddComponent<HeroController>();
-        hero.SetTeam(ownerTeam);
+        hero.Initialize(heroCard, ownerTeam);
 
-        go.name = ownerTeam == Team.A ? "Hero_A" : "Hero_B";
+        currentHero = hero;
+        deployedOnce = true;
+
+        go.name = ownerTeam == Team.A ? $"Hero_A_{heroCard.displayName}" : $"Hero_B_{heroCard.displayName}";
+        return hero;
+    }
+
+    private Vector3 GetSpawnPosition()
+    {
+        if (spawnPoint != null) return spawnPoint.position;
+        return transform.TransformPoint(localSpawnOffset);
+    }
+
+    private Quaternion GetSpawnRotation()
+    {
+        if (spawnPoint != null) return spawnPoint.rotation;
+        return transform.rotation;
+    }
+
+    [ContextMenu("Reset Hero Deployment Debug")]
+    public void ResetDeploymentDebug()
+    {
+        deployedOnce = false;
+        currentHero = null;
     }
 }

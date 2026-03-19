@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b7bee3d4e83d7645b8719e6dc57bfd0, type: 3}
+  m_Name: HeroCard_Test
+  m_EditorClassIdentifier: 
+  heroId: HERO_TEST_01
+  displayName: Test Hero
+  portrait: {fileID: 21300000, guid: 1b6a0116a6af63d409f15eec3f65c43a, type: 3}
+  description: Deploys from the Main Base. After deployment, the same button becomes
+    the ability button.
+  abilityDescription: 'Shockwave: damages enemies around the hero.'
+  heroPrefab: {fileID: 4388081155518284103, guid: 5ed04872af215a6418f8c1d945f0ac16,
+    type: 3}
+  hp: 220
+  defense: 6
+  attack: 25
+  moveSpeed: 2
+  aggroRange: 6
+  attackRange: 1
+  attackEverySeconds: 0.55
+  abilityCooldown: 12
+  abilityDamage: 45
+  abilityRadius: 2.6
+  abilityVfxPrefab: {fileID: 0}
+  abilityVfxLifeTime: 1
+  abilityVfxLocalOffset: {x: 0, y: 0.1, z: 0}

@@ -23,4 +23,10 @@ public class BattleLoadoutRuntime : MonoBehaviour
         if (deck == null) return null;
         return deck.GetCardByPrice(price);
     }
+
+    public HeroCard GetSelectedHero()
+    {
+        if (deck == null) return null;
+        return deck.GetSelectedHero();
+    }
 }

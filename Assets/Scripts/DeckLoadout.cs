@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 [CreateAssetMenu(menuName = "HEX/Deck/Deck Loadout", fileName = "DeckLoadout")]
 public class DeckLoadout : ScriptableObject
@@ -8,6 +8,10 @@ public class DeckLoadout : ScriptableObject
     public UnitCard selectedRare;
     public UnitCard selectedEpic;
 
+    [Header("Hero")]
+    public HeroCard selectedHero;
+    public bool persistSelectedHero = true;
+
     [Header("My Team (8 Slots)")]
     public UnitCard[] teamSlots = new UnitCard[8];
 
@@ -15,6 +19,7 @@ public class DeckLoadout : ScriptableObject
     public bool persistTeamSlots = true;
 
     private const string SlotKeyPrefix = "HEX_TEAM_SLOT_";
+    private const string HeroKey = "HEX_SELECTED_HERO";
 
     public void EnsureSlots()
     {
@@ -28,6 +33,19 @@ public class DeckLoadout : ScriptableObject
         if (tilePrice == 100) return selectedRare;
         if (tilePrice == 250) return selectedEpic;
         return null;
+    }
+
+    public HeroCard GetSelectedHero()
+    {
+        return selectedHero;
+    }
+
+    public void SetSelectedHero(HeroCard hero)
+    {
+        selectedHero = hero;
+
+        if (persistSelectedHero)
+            SaveSelectedHeroToPrefs();
     }
 
     public UnitCard GetSlot(int index)
@@ -56,12 +74,19 @@ public class DeckLoadout : ScriptableObject
         return -1;
     }
 
-    // ✅ نحفظ بصيغة: "cardId|AssetName"
     private string BuildSaveToken(UnitCard card)
     {
         if (card == null) return "";
         string id = string.IsNullOrEmpty(card.cardId) ? "" : card.cardId;
-        string assetName = card.name; // مثل Card_Rare_01
+        string assetName = card.name;
+        return id + "|" + assetName;
+    }
+
+    private string BuildHeroSaveToken(HeroCard hero)
+    {
+        if (hero == null) return "";
+        string id = string.IsNullOrEmpty(hero.heroId) ? "" : hero.heroId;
+        string assetName = hero.name;
         return id + "|" + assetName;
     }
 
@@ -76,11 +101,19 @@ public class DeckLoadout : ScriptableObject
         PlayerPrefs.Save();
     }
 
+    public void SaveSelectedHeroToPrefs()
+    {
+        if (!persistSelectedHero) return;
+
+        string token = BuildHeroSaveToken(selectedHero);
+        PlayerPrefs.SetString(HeroKey, token);
+        PlayerPrefs.Save();
+    }
+
     public void LoadSlotsFromPrefs(CardDatabase db)
     {
         EnsureSlots();
-        if (!persistTeamSlots) return;
-        if (db == null) return;
+        if (!persistTeamSlots || db == null) return;
 
         for (int i = 0; i < teamSlots.Length; i++)
         {
@@ -89,9 +122,16 @@ public class DeckLoadout : ScriptableObject
         }
     }
 
+    public void LoadSelectedHeroFromPrefs(HeroDatabase db)
+    {
+        if (!persistSelectedHero || db == null) return;
+
+        string token = PlayerPrefs.GetString(HeroKey, "");
+        selectedHero = string.IsNullOrEmpty(token) ? null : FindHeroFromToken(db, token);
+    }
+
     private UnitCard FindCardFromToken(CardDatabase db, string token)
     {
-        // token: "id|AssetName"
         string id = "";
         string assetName = token;
 
@@ -102,24 +142,17 @@ public class DeckLoadout : ScriptableObject
             assetName = token.Substring(sep + 1);
         }
 
-        // 1) أفضل تطابق: (name + id) معًا
         if (!string.IsNullOrEmpty(assetName))
         {
             for (int i = 0; i < db.allCards.Count; i++)
             {
                 var c = db.allCards[i];
                 if (c == null) continue;
-
-                if (c.name == assetName)
-                {
-                    // لو الـid موجود، تأكد منه
-                    if (string.IsNullOrEmpty(id) || c.cardId == id)
-                        return c;
-                }
+                if (c.name == assetName && (string.IsNullOrEmpty(id) || c.cardId == id))
+                    return c;
             }
         }
 
-        // 2) تطابق بالاسم فقط
         if (!string.IsNullOrEmpty(assetName))
         {
             for (int i = 0; i < db.allCards.Count; i++)
@@ -130,7 +163,6 @@ public class DeckLoadout : ScriptableObject
             }
         }
 
-        // 3) آخر حل: تطابق بالـcardId (للـBackwards compatibility)
         if (!string.IsNullOrEmpty(id))
         {
             for (int i = 0; i < db.allCards.Count; i++)
@@ -138,6 +170,52 @@ public class DeckLoadout : ScriptableObject
                 var c = db.allCards[i];
                 if (c != null && c.cardId == id)
                     return c;
+            }
+        }
+
+        return null;
+    }
+
+    private HeroCard FindHeroFromToken(HeroDatabase db, string token)
+    {
+        string id = "";
+        string assetName = token;
+
+        int sep = token.IndexOf('|');
+        if (sep >= 0)
+        {
+            id = token.Substring(0, sep);
+            assetName = token.Substring(sep + 1);
+        }
+
+        if (!string.IsNullOrEmpty(assetName))
+        {
+            for (int i = 0; i < db.allHeroes.Count; i++)
+            {
+                var h = db.allHeroes[i];
+                if (h == null) continue;
+                if (h.name == assetName && (string.IsNullOrEmpty(id) || h.heroId == id))
+                    return h;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(assetName))
+        {
+            for (int i = 0; i < db.allHeroes.Count; i++)
+            {
+                var h = db.allHeroes[i];
+                if (h != null && h.name == assetName)
+                    return h;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(id))
+        {
+            for (int i = 0; i < db.allHeroes.Count; i++)
+            {
+                var h = db.allHeroes[i];
+                if (h != null && h.heroId == id)
+                    return h;
             }
         }
 
@@ -155,6 +233,15 @@ public class DeckLoadout : ScriptableObject
         }
         PlayerPrefs.Save();
         Debug.Log("[DeckLoadout] Cleared saved team slots.");
+    }
+
+    [ContextMenu("Clear Hero Save")]
+    public void ClearSelectedHeroSave()
+    {
+        selectedHero = null;
+        PlayerPrefs.DeleteKey(HeroKey);
+        PlayerPrefs.Save();
+        Debug.Log("[DeckLoadout] Cleared saved hero.");
     }
 
     [ContextMenu("Log Team Slots")]
