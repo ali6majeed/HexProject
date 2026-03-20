@@ -129,42 +129,39 @@ public class BattleUIRuntimeRoot : MonoBehaviour
 
     private void BuildPlayerPanel(string panelName, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPos, Color teamColor, Texture2D iconTexture, string playerName, int level, Vector2 pivot, bool alignRight)
     {
-        RectTransform panel = CreateRect(panelName, headerLayer, anchorMin, anchorMax, anchoredPos, new Vector2(340f, 88f));
+        RectTransform panel = CreateRect(panelName, headerLayer, anchorMin, anchorMax, anchoredPos, new Vector2(404f, 88f));
         panel.pivot = pivot;
 
         Image back = panel.gameObject.AddComponent<Image>();
-        back.sprite = GetRoundedSprite();
+        Sprite frameSprite = BattleUIStyleRuntime.LoadSlicedSprite(alignRight ? "panel_frame_right" : "panel_frame_left");
+        back.sprite = frameSprite != null ? frameSprite : GetRoundedSprite();
         back.type = Image.Type.Sliced;
-        back.color = new Color(0.10f, 0.12f, 0.16f, 0.92f);
-        Outline outline = panel.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(teamColor.r, teamColor.g, teamColor.b, 0.65f);
-        outline.effectDistance = new Vector2(2f, -2f);
+        back.color = frameSprite != null ? Color.white : new Color(0.10f, 0.12f, 0.16f, 0.92f);
 
         Shadow shadow = panel.gameObject.AddComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
-        shadow.effectDistance = new Vector2(0f, -3f);
+        shadow.effectColor = new Color(0f, 0f, 0f, 0.42f);
+        shadow.effectDistance = new Vector2(0f, -4f);
 
-        RectTransform badgeHolder = CreateRect("BadgeHolder", panel, alignRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f), alignRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f), alignRight ? new Vector2(-12f, 0f) : new Vector2(12f, 0f), new Vector2(64f, 64f));
+        RectTransform badgeHolder = CreateRect("BadgeHolder", panel, alignRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f), alignRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f), alignRight ? new Vector2(-12f, 0f) : new Vector2(12f, 0f), new Vector2(58f, 58f));
         badgeHolder.pivot = alignRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
 
         Image badgeBack = badgeHolder.gameObject.AddComponent<Image>();
-        badgeBack.sprite = GetCircleSprite();
-        badgeBack.color = new Color(teamColor.r * 0.55f, teamColor.g * 0.55f, teamColor.b * 0.55f, 1f);
+        Sprite badgeRing = BattleUIStyleRuntime.LoadSimpleSprite("panel_badge_ring");
+        badgeBack.sprite = badgeRing != null ? badgeRing : GetCircleSprite();
+        badgeBack.color = badgeRing != null ? Color.white : new Color(teamColor.r * 0.55f, teamColor.g * 0.55f, teamColor.b * 0.55f, 1f);
+        badgeBack.preserveAspect = true;
 
-        RectTransform badgeIcon = CreateRect("BadgeIcon", badgeHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+        RectTransform badgeIcon = CreateRect("BadgeIcon", badgeHolder, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34f, 34f));
         Image icon = badgeIcon.gameObject.AddComponent<Image>();
         icon.sprite = CreateSprite(iconTexture) ?? GetCircleSprite();
         icon.preserveAspect = true;
         icon.color = Color.white;
 
-        float textWidth = 208f;
-        RectTransform textGroup = CreateRect("TextGroup", panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), alignRight ? new Vector2(-26f, 0f) : new Vector2(26f, 0f), new Vector2(textWidth, 64f));
+        float textWidth = 244f;
+        RectTransform textGroup = CreateRect("TextGroup", panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), alignRight ? new Vector2(-18f, 0f) : new Vector2(18f, 0f), new Vector2(textWidth, 64f));
         textGroup.pivot = new Vector2(0.5f, 0.5f);
 
-        float startX = alignRight ? -38f : 38f;
-        textGroup.anchoredPosition = new Vector2(startX, 0f);
-
-        TMP_Text nameText = CreateTmpText("Name", textGroup, playerName, 28f, FontStyles.Bold, Color.white);
+        TMP_Text nameText = CreateTmpText("Name", textGroup, playerName, 24f, FontStyles.Bold, Color.white);
         nameText.alignment = alignRight ? TextAlignmentOptions.Right : TextAlignmentOptions.Left;
         RectTransform nameRt = nameText.rectTransform;
         nameRt.anchorMin = new Vector2(0f, 0.5f);
@@ -172,7 +169,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         nameRt.offsetMin = new Vector2(0f, -2f);
         nameRt.offsetMax = new Vector2(0f, 0f);
 
-        TMP_Text lvlText = CreateTmpText("Level", textGroup, $"LVL {level}", 22f, FontStyles.Bold, teamColor);
+        TMP_Text lvlText = CreateTmpText("Level", textGroup, "LVL " + level, 17f, FontStyles.Bold, new Color(1f, 0.93f, 0.66f, 1f));
         lvlText.alignment = alignRight ? TextAlignmentOptions.Right : TextAlignmentOptions.Left;
         RectTransform lvlRt = lvlText.rectTransform;
         lvlRt.anchorMin = new Vector2(0f, 0f);
@@ -218,20 +215,20 @@ public class BattleUIRuntimeRoot : MonoBehaviour
     private TrackedHealthUI CreateTrackedEntry(CombatHealth health)
     {
         BattleUITargetType targetType = Classify(health);
-        RectTransform root = CreateRect($"HP_{health.name}", worldBarLayer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        RectTransform root = CreateRect("HP_" + health.name, worldBarLayer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         root.pivot = new Vector2(0.5f, 0.5f);
         SetIgnoreRaycast(root.gameObject);
 
         CanvasGroup group = root.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
 
-        RectTransform backRt = CreateRect("Back", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        Image back = backRt.gameObject.AddComponent<Image>();
-        back.sprite = GetRoundedSprite();
-        back.type = Image.Type.Sliced;
-        back.color = new Color(0f, 0f, 0f, 0.72f);
+        RectTransform shadowRt = CreateRect("Shadow", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -2f), Vector2.zero);
+        Image shadow = shadowRt.gameObject.AddComponent<Image>();
+        shadow.sprite = GetRoundedSprite();
+        shadow.type = Image.Type.Sliced;
+        shadow.color = new Color(0f, 0f, 0f, 0.30f);
 
-        RectTransform fillMaskRt = CreateRect("FillMask", backRt, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, Vector2.zero);
+        RectTransform fillMaskRt = CreateRect("FillMask", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         Image fillMaskImage = fillMaskRt.gameObject.AddComponent<Image>();
         fillMaskImage.color = Color.white;
         fillMaskImage.sprite = GetRoundedSprite();
@@ -239,18 +236,22 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         Mask mask = fillMaskRt.gameObject.AddComponent<Mask>();
         mask.showMaskGraphic = false;
 
-        RectTransform fillRt = CreateRect("Fill", fillMaskRt, new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+        RectTransform fillRt = CreateRect("Fill", fillMaskRt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
         fillRt.pivot = new Vector2(0f, 0.5f);
         Image fill = fillRt.gameObject.AddComponent<Image>();
-        fill.sprite = GetRoundedSprite();
-        fill.type = Image.Type.Sliced;
+        Sprite fillSprite = BattleUIStyleRuntime.LoadSlicedSprite(targetType == BattleUITargetType.MainBase ? "bar_fill_main" : "bar_fill_small");
+        fill.sprite = fillSprite != null ? fillSprite : GetRoundedSprite();
+        fill.type = fillSprite != null ? Image.Type.Sliced : Image.Type.Sliced;
         fill.color = GetFillColor(targetType, health.ownerTeam);
 
-        Outline outline = backRt.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(1f, 1f, 1f, 0.12f);
-        outline.effectDistance = new Vector2(1f, -1f);
+        RectTransform frameRt = CreateRect("Frame", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        Image frame = frameRt.gameObject.AddComponent<Image>();
+        Sprite frameSprite = BattleUIStyleRuntime.LoadSlicedSprite(targetType == BattleUITargetType.MainBase ? "bar_frame_main" : "bar_frame_small");
+        frame.sprite = frameSprite != null ? frameSprite : GetRoundedSprite();
+        frame.type = Image.Type.Sliced;
+        frame.color = frameSprite != null ? Color.white : new Color(0f, 0f, 0f, 0.72f);
 
-        TMP_Text hpText = CreateTmpText("HPText", backRt, string.Empty, targetType == BattleUITargetType.MainBase ? 18f : 14f, FontStyles.Bold, Color.white);
+        TMP_Text hpText = CreateTmpText("HPText", frameRt, string.Empty, targetType == BattleUITargetType.MainBase ? 19f : 14f, FontStyles.Bold, Color.white);
         hpText.alignment = TextAlignmentOptions.Center;
         RectTransform hpTextRt = hpText.rectTransform;
         hpTextRt.anchorMin = Vector2.zero;
@@ -267,7 +268,9 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         item.anchor = anchor;
         item.root = root;
         item.canvasGroup = group;
-        item.back = backRt;
+        item.frame = frameRt;
+        item.shadow = shadowRt;
+        item.fillMask = fillMaskRt;
         item.fill = fillRt;
         item.fillImage = fill;
         item.hpText = hpText;
@@ -279,7 +282,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
 
         SetIgnoreRaycast(root.gameObject);
         ApplySize(item);
-        RefreshHealthVisual(item, forceShow: item.alwaysVisible);
+        RefreshHealthVisual(item, item.alwaysVisible);
 
         return item;
     }
@@ -318,7 +321,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
             }
 
             item.lastHP = currentHP;
-            RefreshHealthVisual(item, forceShow: false);
+            RefreshHealthVisual(item, false);
         }
 
         if (remove != null)
@@ -336,7 +339,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         float ratio = Mathf.Clamp01(item.health.currentHP / (float)max);
 
         if (item.fill != null)
-            item.fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, item.width * ratio);
+            item.fill.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, item.innerWidth * ratio);
 
         if (item.showValueText && item.hpText != null)
             item.hpText.text = item.health.currentHP + " / " + max;
@@ -388,8 +391,14 @@ public class BattleUIRuntimeRoot : MonoBehaviour
     {
         if (item == null || item.health == null || damage <= 0) return;
 
-        RectTransform root = CreateRect("DamagePopup", popupLayer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96f, 36f));
-        TMP_Text text = CreateTmpText("Text", root, damage.ToString(), 26f, FontStyles.Bold, new Color(1f, 0.92f, 0.45f, 1f));
+        RectTransform root = CreateRect("DamagePopup", popupLayer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(118f, 54f));
+        Image glow = root.gameObject.AddComponent<Image>();
+        Sprite glowSprite = BattleUIStyleRuntime.LoadSimpleSprite("damage_popup_glow");
+        glow.sprite = glowSprite;
+        glow.color = glowSprite != null ? Color.white : new Color(1f, 0.6f, 0.15f, 0.12f);
+        glow.raycastTarget = false;
+
+        TMP_Text text = CreateTmpText("Text", root, damage.ToString(), 30f, FontStyles.Bold, new Color(1f, 0.87f, 0.32f, 1f));
         text.alignment = TextAlignmentOptions.Center;
         RectTransform textRt = text.rectTransform;
         textRt.anchorMin = Vector2.zero;
@@ -457,31 +466,37 @@ public class BattleUIRuntimeRoot : MonoBehaviour
     {
         float width = 110f;
         float height = 16f;
+        float padding = 3f;
 
         if (item.targetType == BattleUITargetType.MainBase)
         {
-            width = 220f;
-            height = 24f;
+            width = 264f;
+            height = 28f;
+            padding = 5f;
         }
         else if (item.targetType == BattleUITargetType.Barracks)
         {
-            width = 120f;
-            height = 16f;
+            width = 128f;
+            height = 18f;
+            padding = 4f;
         }
         else if (item.targetType == BattleUITargetType.GoldMine)
         {
-            width = 110f;
-            height = 15f;
+            width = 122f;
+            height = 16f;
+            padding = 4f;
         }
         else if (item.targetType == BattleUITargetType.Hero)
         {
-            width = 110f;
-            height = 14f;
+            width = 122f;
+            height = 16f;
+            padding = 4f;
         }
         else if (item.targetType == BattleUITargetType.Unit)
         {
-            width = 90f;
-            height = 12f;
+            width = 102f;
+            height = 14f;
+            padding = 3f;
         }
 
         if (item.anchor != null)
@@ -494,9 +509,16 @@ public class BattleUIRuntimeRoot : MonoBehaviour
 
         item.width = width;
         item.height = height;
+        item.innerWidth = Mathf.Max(8f, width - (padding * 2f));
 
-        if (item.back != null)
-            item.back.sizeDelta = new Vector2(width, height);
+        if (item.frame != null)
+            item.frame.sizeDelta = new Vector2(width, height);
+        if (item.shadow != null)
+            item.shadow.sizeDelta = new Vector2(width - 2f, height - 2f);
+        if (item.fillMask != null)
+            item.fillMask.sizeDelta = new Vector2(width - (padding * 2f), height - (padding * 2f));
+        if (item.fill != null)
+            item.fill.sizeDelta = new Vector2(item.innerWidth, Mathf.Max(4f, height - (padding * 2f)));
     }
 
     private BattleUITargetType Classify(CombatHealth health)
@@ -512,15 +534,15 @@ public class BattleUIRuntimeRoot : MonoBehaviour
     private Color GetFillColor(BattleUITargetType type, Team team)
     {
         if (type == BattleUITargetType.MainBase)
-            return team == Team.B ? new Color(1f, 0.40f, 0.45f, 1f) : new Color(0.36f, 0.68f, 1f, 1f);
+            return team == Team.B ? new Color(0.92f, 0.40f, 0.45f, 1f) : new Color(0.34f, 0.73f, 1f, 1f);
 
         if (type == BattleUITargetType.Hero)
-            return team == Team.B ? new Color(1f, 0.56f, 0.42f, 1f) : new Color(0.48f, 0.85f, 1f, 1f);
+            return team == Team.B ? new Color(1f, 0.56f, 0.42f, 1f) : new Color(0.52f, 0.88f, 1f, 1f);
 
         if (type == BattleUITargetType.Barracks || type == BattleUITargetType.GoldMine || type == BattleUITargetType.GenericBuilding)
-            return team == Team.B ? new Color(0.96f, 0.38f, 0.45f, 1f) : new Color(0.35f, 0.72f, 1f, 1f);
+            return team == Team.B ? new Color(0.94f, 0.38f, 0.45f, 1f) : new Color(0.33f, 0.74f, 1f, 1f);
 
-        return team == Team.B ? new Color(1f, 0.45f, 0.45f, 1f) : new Color(0.42f, 0.76f, 1f, 1f);
+        return team == Team.B ? new Color(0.96f, 0.44f, 0.45f, 1f) : new Color(0.42f, 0.78f, 1f, 1f);
     }
 
     private Camera GetCamera()
@@ -576,7 +598,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         tmp.raycastTarget = false;
 
         Outline outline = go.AddComponent<Outline>();
-        outline.effectColor = new Color(0f, 0f, 0f, 0.65f);
+        outline.effectColor = new Color(0f, 0f, 0f, 0.72f);
         outline.effectDistance = new Vector2(1f, -1f);
 
         return tmp;
@@ -665,13 +687,16 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         public BattleUITargetType targetType;
         public BattleUIAnchor anchor;
         public RectTransform root;
-        public RectTransform back;
+        public RectTransform frame;
+        public RectTransform shadow;
+        public RectTransform fillMask;
         public RectTransform fill;
         public Image fillImage;
         public TMP_Text hpText;
         public CanvasGroup canvasGroup;
         public float width;
         public float height;
+        public float innerWidth;
         public int lastHP;
         public float visibleUntil;
         public bool alwaysVisible;

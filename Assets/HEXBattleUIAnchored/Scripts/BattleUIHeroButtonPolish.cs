@@ -12,8 +12,10 @@ public class BattleUIHeroButtonPolish : MonoBehaviour
     private Button heroButton;
     private Image buttonImage;
 
-    private GameObject backdrop;
-    private GameObject innerShadow;
+    private Image backdrop;
+    private Image innerShadow;
+    private Image frameOverlay;
+    private Image labelPlate;
     private TMP_Text heroLabel;
 
     private float nextFindTime;
@@ -66,34 +68,24 @@ public class BattleUIHeroButtonPolish : MonoBehaviour
 
         if (backdrop == null)
         {
-            backdrop = new GameObject("BattleUI_Backdrop", typeof(RectTransform), typeof(Image));
-            backdrop.layer = 5;
-            RectTransform rt = backdrop.GetComponent<RectTransform>();
-            rt.SetParent(root, false);
-            rt.SetAsFirstSibling();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(-6f, -6f);
-            rt.offsetMax = new Vector2(6f, 22f);
-
-            Image img = backdrop.GetComponent<Image>();
-            img.color = new Color(0.08f, 0.09f, 0.12f, 0.88f);
+            backdrop = CreateImageChild("BattleUI_Backdrop", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 6f), new Vector2(118f, 132f), 0);
+            backdrop.transform.SetAsFirstSibling();
         }
 
         if (innerShadow == null)
         {
-            innerShadow = new GameObject("BattleUI_InnerShadow", typeof(RectTransform), typeof(Image));
-            innerShadow.layer = 5;
-            RectTransform rt = innerShadow.GetComponent<RectTransform>();
-            rt.SetParent(root, false);
-            rt.SetAsFirstSibling();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(3f, 3f);
-            rt.offsetMax = new Vector2(-3f, -3f);
+            innerShadow = CreateImageChild("BattleUI_InnerShadow", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 24f), new Vector2(108f, 108f), 1);
+            innerShadow.transform.SetAsFirstSibling();
+        }
 
-            Image img = innerShadow.GetComponent<Image>();
-            img.color = new Color(1f, 1f, 1f, 0.03f);
+        if (frameOverlay == null)
+        {
+            frameOverlay = CreateImageChild("BattleUI_FrameOverlay", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(150f, 174f), 2);
+        }
+
+        if (labelPlate == null)
+        {
+            labelPlate = CreateImageChild("BattleUI_LabelPlate", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(106f, 30f), 3);
         }
 
         if (heroLabel == null)
@@ -104,43 +96,81 @@ public class BattleUIHeroButtonPolish : MonoBehaviour
             rt.SetParent(root, false);
             rt.anchorMin = new Vector2(0.5f, 0f);
             rt.anchorMax = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, -14f);
-            rt.sizeDelta = new Vector2(130f, 24f);
+            rt.anchoredPosition = new Vector2(0f, -54f);
+            rt.sizeDelta = new Vector2(120f, 28f);
 
             heroLabel = go.AddComponent<TextMeshProUGUI>();
             heroLabel.font = TMP_Settings.defaultFontAsset;
-            heroLabel.fontSize = 18f;
+            heroLabel.fontSize = 17f;
             heroLabel.fontStyle = FontStyles.Bold;
             heroLabel.alignment = TextAlignmentOptions.Center;
-            heroLabel.color = new Color(1f, 0.97f, 0.86f, 1f);
+            heroLabel.color = new Color(1f, 0.96f, 0.84f, 1f);
             heroLabel.enableWordWrapping = false;
             heroLabel.raycastTarget = false;
             heroLabel.text = "HERO";
 
             Outline outline = go.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
             outline.effectDistance = new Vector2(1f, -1f);
         }
+    }
+
+    private Image CreateImageChild(string name, RectTransform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, Vector2 size, int siblingIndex)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.layer = 5;
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = anchorMin;
+        rt.anchorMax = anchorMax;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = anchoredPosition;
+        rt.sizeDelta = size;
+        rt.SetSiblingIndex(Mathf.Clamp(siblingIndex, 0, parent.childCount));
+        return go.GetComponent<Image>();
     }
 
     private void ApplyStyle()
     {
         if (root == null) return;
 
-        root.sizeDelta = new Vector2(116f, 116f);
+        root.sizeDelta = new Vector2(138f, 166f);
+
+        Sprite bgSprite = BattleUIStyleRuntime.LoadSlicedSprite("hero_button_bg");
+        Sprite frameSprite = BattleUIStyleRuntime.LoadSimpleSprite("hero_button_frame");
+        Sprite plateSprite = BattleUIStyleRuntime.LoadSlicedSprite("hero_label_plate");
 
         if (buttonImage != null)
         {
-            buttonImage.color = new Color(0.12f, 0.13f, 0.17f, 0.92f);
-            Outline outline = buttonImage.GetComponent<Outline>();
-            if (outline == null) outline = buttonImage.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(1f, 0.91f, 0.48f, 0.55f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            buttonImage.color = new Color(1f, 1f, 1f, 0f);
+        }
 
-            Shadow shadow = buttonImage.GetComponent<Shadow>();
-            if (shadow == null) shadow = buttonImage.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
-            shadow.effectDistance = new Vector2(0f, -3f);
+        if (backdrop != null)
+        {
+            backdrop.sprite = bgSprite;
+            backdrop.type = bgSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            backdrop.color = bgSprite != null ? Color.white : new Color(0.10f, 0.12f, 0.16f, 0.92f);
+        }
+
+        if (innerShadow != null)
+        {
+            innerShadow.sprite = null;
+            innerShadow.color = new Color(0f, 0f, 0f, 0.22f);
+        }
+
+        if (frameOverlay != null)
+        {
+            frameOverlay.sprite = frameSprite;
+            frameOverlay.type = Image.Type.Simple;
+            frameOverlay.preserveAspect = true;
+            frameOverlay.color = frameSprite != null ? Color.white : new Color(1f, 0.91f, 0.48f, 0.55f);
+        }
+
+        if (labelPlate != null)
+        {
+            labelPlate.sprite = plateSprite;
+            labelPlate.type = plateSprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            labelPlate.color = plateSprite != null ? Color.white : new Color(0.12f, 0.13f, 0.17f, 0.92f);
         }
 
         if (portrait != null)
@@ -150,31 +180,33 @@ public class BattleUIHeroButtonPolish : MonoBehaviour
             RectTransform rt = portrait.rectTransform;
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, 10f);
-            rt.sizeDelta = new Vector2(74f, 74f);
+            rt.anchoredPosition = new Vector2(0f, 36f);
+            rt.sizeDelta = new Vector2(92f, 92f);
+            portrait.transform.SetAsLastSibling();
         }
 
         if (cooldownFill != null)
         {
-            cooldownFill.color = new Color(1f, 0.83f, 0.18f, 0.42f);
+            cooldownFill.color = new Color(1f, 0.83f, 0.18f, 0.46f);
             RectTransform rt = cooldownFill.rectTransform;
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, 10f);
-            rt.sizeDelta = new Vector2(84f, 84f);
+            rt.anchoredPosition = new Vector2(0f, 36f);
+            rt.sizeDelta = new Vector2(104f, 104f);
         }
 
         if (stateText != null)
         {
-            stateText.fontSize = 16f;
+            stateText.fontSize = 18f;
             stateText.fontStyle = FontStyles.Bold;
-            stateText.color = new Color(1f, 0.97f, 0.86f, 1f);
+            stateText.color = new Color(1f, 0.96f, 0.84f, 1f);
             stateText.alignment = TextAlignmentOptions.Center;
             RectTransform rt = stateText.rectTransform;
             rt.anchorMin = new Vector2(0.5f, 0f);
             rt.anchorMax = new Vector2(0.5f, 0f);
-            rt.anchoredPosition = new Vector2(0f, 8f);
-            rt.sizeDelta = new Vector2(140f, 24f);
+            rt.anchoredPosition = new Vector2(0f, -18f);
+            rt.sizeDelta = new Vector2(144f, 24f);
+            stateText.transform.SetAsLastSibling();
         }
 
         if (heroLabel != null)

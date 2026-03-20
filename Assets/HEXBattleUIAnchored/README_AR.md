@@ -1,52 +1,46 @@
-# HEX Battle UI Anchored Pack (v3)
+# HEX Battle UI – Pro Style Pack
 
-هذه الحزمة مبنية **فوق المشروع الحالي** بشكل additive runtime، بدون تعديل مسار الأنظمة الأساسية:
-- My Team / My Hero
-- Hero deploy / charge / cast
-- Hero command layer للاعب والـ AI
+هذه الحزمة مخصصة كـ **ستايل بصري فاخر** فوق النسخة المستقرة من Battle UI.
 
-## ماذا تضيف
-- MainBase HP bars دائمة
-- Unit / Hero HP bars تظهر عند الضرر ثم تختفي
-- Barracks HP bars تظهر عند الضرر ثم تختفي
-- GoldMine HP bars تظهر عند الضرر ثم تختفي
-- Damage popups
-- Player info panels أعلى اليسار/اليمين
-- تحسين HeroButton_Right الحالي وقت التشغيل
-- نظام Anchors بصري قابل للتعديل لأي Prefab جديد
+## ماذا تغيّر؟
+- Player panels بشكل أنظف وأفخم
+- Main Base HP bar أوضح وأكثر حدة
+- Unit / Hero / Building HP bars بشكل أجمل
+- Hero button بفريم احترافي
+- Damage popups بلمعة أوضح
+
+## المهم
+هذه الحزمة **لا تغيّر منطق Battle UI** نفسه، بل تغيّر الشكل البصري فقط قدر الإمكان فوق النظام الحالي.
 
 ## التركيب
-1. فك الضغط.
-2. انسخ مجلد `Assets` إلى جذر مشروعك.
-3. وافق على الاستبدال إذا كان عندك نسخة أقدم من نفس الحزمة.
-4. افتح Unity وانتظر الـ compile.
-5. افتح `BattleScene` واضغط Play.
+1. انسخ مجلد `Assets/HEXBattleUIAnchored` إلى مشروعك الحالي
+2. اختر **Replace** إذا طلب Unity الاستبدال
+3. انتظر الـ compile و الـ import
+4. افتح `BattleScene`
+5. اضغط Play
 
-## كيف تضبط مكان البارات بصريًا
-### خيار سريع
-إذا كان المكان الافتراضي مناسب، لا تحتاج تسوي شيء.
+## التول
+من الأعلى داخل Unity:
 
-### خيار يدوي بصري
-1. اختر المبنى أو الجندي أو الهيرو في الـ Scene أو Prefab Mode.
-2. من القائمة العلوية:
-   `Tools > HEX Battle UI > Add Or Refresh Anchors On Selection`
-3. سيتولد Childين:
-   - `HPAnchor`
-   - `PopupAnchor`
-4. حرّكهم بعينك بالمشهد.
-5. شغّل اللعبة.
+`Tools > HEX Battle UI > Style Manager`
 
-## دعم أي Prefab جديد مستقبلًا
-أي Prefab جديد عليه:
-- `CombatHealth`
-- ويفضل `BattleUIAnchor` أو Child باسم `HPAnchor` و `PopupAnchor`
+منها تقدر:
+- تبدل صورة أي Slot بسرعة من جهازك
+- بدون ما تدخل يدويًا للمجلدات
+- وبعدها فقط ارجع شغّل المشهد
 
-سيشتغل عليه النظام تلقائيًا.
+## Slots المهمة داخل الستايل
+- `panel_frame_left`
+- `panel_frame_right`
+- `panel_badge_ring`
+- `bar_frame_main`
+- `bar_fill_main`
+- `bar_frame_small`
+- `bar_fill_small`
+- `hero_button_bg`
+- `hero_button_frame`
+- `hero_label_plate`
+- `damage_popup_glow`
 
-## تعديل الأسماء واللفلات
-حرر الملف:
-`Assets/HEXBattleUIAnchored/Resources/BattleUI/player_profiles.json`
-
-## ملاحظات مهمة
-- GoldMine صار مدعوم فقط إذا عليه `CombatHealth` (وفي مرجعك الحالي هذا حاصل داخل `Tile.cs`).
-- الحزمة لا تستبدل Hero system الحالي، فقط تجمّل الزر الموجود وتضيف UI فوقه.
+## ملاحظة
+إذا أعجبك النظام لكن أردت تبديل صورة واحدة فقط لاحقًا، استخدم `Style Manager` بدل التعديل اليدوي.

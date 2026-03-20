@@ -1,14 +1,8 @@
-THIS PACK ADDS ONLY NEW FILES UNDER Assets/HEXBattleUIAnchored
+This style pack updates the visual layer of:
+- BattleUIRuntimeRoot.cs
+- BattleUIHeroButtonPolish.cs
+- Adds BattleUIStyleRuntime.cs
+- Adds BattleUIStyleManagerWindow.cs
+- Adds Resources/BattleUI/Style/*.png
 
-It does NOT replace project scripts like:
-- HeroCommandRouter.cs
-- MainBaseHeroSpawner.cs
-- HeroController.cs
-- HeroBattleButtonUI.cs
-- My Team / My Hero systems
-
-Runtime behavior:
-- Creates a new overlay canvas in battle scenes.
-- Finds CombatHealth objects and draws UI over them.
-- If an object has no manual HPAnchor / PopupAnchor, it auto-generates runtime helper anchors.
-- If you add permanent anchors with the editor menu, those are used instead.
+It is intended as a visual upgrade over the stable anchored UI setup.
