@@ -25,7 +25,8 @@ public class MainBaseDefense : MonoBehaviour
 
     private void Start()
     {
-        // ÿ»ﬁ ” «  «·„»‰Ï «·—∆Ì”Ì
+        if (health == null) return;
+
         health.ownerTeam = ownerTeam;
         health.maxHP = baseHP;
         health.defense = baseDefense;
@@ -34,45 +35,58 @@ public class MainBaseDefense : MonoBehaviour
 
     private void Update()
     {
+        if (health == null || health.IsDead) return;
+
         timer += Time.deltaTime;
         if (timer < attackEverySeconds) return;
         timer = 0f;
 
-        UnitController target = FindNearestEnemyUnit();
+        CombatHealth target = FindNearestEnemyTarget();
         if (target == null) return;
 
-        var th = target.GetComponent<CombatHealth>();
-        if (th == null) return;
-
-        th.TakeDamage(attackDamage);
+        target.TakeDamage(attackDamage);
     }
 
-    private UnitController FindNearestEnemyUnit()
+    private CombatHealth FindNearestEnemyTarget()
     {
-        UnitController best = null;
-        float bestDist = float.MaxValue;
+        CombatHealth bestUnitOrHero = null;
+        float bestUnitOrHeroDist = float.MaxValue;
 
-        // »”Ìÿ «·¬‰ (⁄œœ ÊÕœ«  ﬁ·Ì·). ·«Õﬁ« ‰»œ·Â »‹LayerMask/OverlapSphere
-        UnitController[] all = Object.FindObjectsByType<UnitController>(FindObjectsSortMode.None);
+        CombatHealth bestBase = null;
+        float bestBaseDist = float.MaxValue;
+
+        CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
         Vector3 p = transform.position;
 
         for (int i = 0; i < all.Length; i++)
         {
-            var u = all[i];
-            var uh = u.GetComponent<CombatHealth>();
-            if (uh == null) continue;
-            if (uh.ownerTeam == ownerTeam) continue; // ‰›” «·›—Ìﬁ
+            CombatHealth h = all[i];
+            if (h == null || h.IsDead) continue;
+            if (h == health) continue;
+            if (h.ownerTeam == ownerTeam) continue;
 
-            float d = Vector3.Distance(p, u.transform.position);
+            float d = Vector3.Distance(p, h.transform.position);
             if (d > attackRange) continue;
 
-            if (d < bestDist)
+            bool isMainBase = h.name.StartsWith("MainBase");
+            if (isMainBase)
             {
-                bestDist = d;
-                best = u;
+                if (d < bestBaseDist)
+                {
+                    bestBaseDist = d;
+                    bestBase = h;
+                }
+            }
+            else
+            {
+                if (d < bestUnitOrHeroDist)
+                {
+                    bestUnitOrHeroDist = d;
+                    bestUnitOrHero = h;
+                }
             }
         }
 
-        return best;
+        return bestUnitOrHero != null ? bestUnitOrHero : bestBase;
     }
 }
