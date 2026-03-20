@@ -13,15 +13,13 @@ public class HeroBattleButtonUI : MonoBehaviour
     public Image radialFillImage;
     public TMP_Text stateText;
 
-    [Header("Optional Auto Find")]
-    public bool autoFindSpawner = true;
-    public MainBaseHeroSpawner spawner;
-
+    private HeroCommandRouter router;
     private HeroCard heroCard;
-    private HeroController liveHero;
 
     private void Awake()
     {
+        router = HeroCommandRouter.GetOrCreate();
+
         if (heroButton != null)
             heroButton.onClick.AddListener(OnHeroButtonPressed);
     }
@@ -29,75 +27,68 @@ public class HeroBattleButtonUI : MonoBehaviour
     private void Start()
     {
         ResolveHeroCard();
-        TryFindSpawner();
         RefreshVisuals();
     }
 
     private void Update()
     {
-        if (liveHero == null && spawner != null)
-            liveHero = spawner.CurrentHero;
+        if (router == null)
+            router = HeroCommandRouter.GetOrCreate();
 
-        if (autoFindSpawner && spawner == null)
-            TryFindSpawner();
+        if (heroCard == null)
+            ResolveHeroCard();
 
         RefreshVisuals();
     }
 
     private void ResolveHeroCard()
     {
-        heroCard = BattleLoadoutRuntime.I != null ? BattleLoadoutRuntime.I.GetSelectedHero() : null;
+        heroCard = router != null ? router.GetHeroCard(playerTeam) : null;
 
         if (portraitImage != null)
             portraitImage.sprite = heroCard != null ? heroCard.portrait : null;
     }
 
-    private void TryFindSpawner()
-    {
-        MainBaseHeroSpawner[] all = Object.FindObjectsByType<MainBaseHeroSpawner>(FindObjectsSortMode.None);
-        for (int i = 0; i < all.Length; i++)
-        {
-            if (all[i] != null && all[i].ownerTeam == playerTeam)
-            {
-                spawner = all[i];
-                return;
-            }
-        }
-    }
-
     private void RefreshVisuals()
     {
+        if (router == null)
+        {
+            SetState("NO CMD", 0f, false);
+            return;
+        }
+
         if (heroCard == null)
         {
             SetState("NO HERO", 0f, false);
             return;
         }
 
+        MainBaseHeroSpawner spawner = router.FindSpawner(playerTeam);
         if (spawner == null)
         {
             SetState("NO BASE", 0f, false);
             return;
         }
 
-        if (!spawner.HasDeployedOnce)
+        if (!router.IsHeroDeployed(playerTeam))
         {
             SetState("DEPLOY", 1f, true);
             return;
         }
 
-        if (liveHero == null || !liveHero.IsAlive)
+        if (!router.IsHeroAlive(playerTeam))
         {
             SetState("DEAD", 0f, false);
             return;
         }
 
-        if (liveHero.AbilityReady)
+        if (router.IsHeroAbilityReady(playerTeam))
         {
             SetState("CAST", 1f, true);
             return;
         }
 
-        SetState("CHARGE", liveHero.AbilityChargeNormalized, false);
+        SetState("CHARGE", router.GetHeroAbilityCharge01(playerTeam), false);
     }
 
     private void SetState(string label, float fillAmount, bool interactable)
@@ -114,18 +105,19 @@ public class HeroBattleButtonUI : MonoBehaviour
 
     private void OnHeroButtonPressed()
     {
-        if (heroCard == null || spawner == null) return;
+        if (router == null)
+            router = HeroCommandRouter.GetOrCreate();
 
-        if (!spawner.HasDeployedOnce)
+        if (router == null) return;
+
+        if (!router.IsHeroDeployed(playerTeam))
         {
-            liveHero = spawner.Deploy(heroCard);
+            router.RequestDeployHero(playerTeam);
             RefreshVisuals();
             return;
         }
 
-        if (liveHero != null)
-            liveHero.UseAbility();
-
+        router.RequestCastHeroAbility(playerTeam);
         RefreshVisuals();
     }
 }

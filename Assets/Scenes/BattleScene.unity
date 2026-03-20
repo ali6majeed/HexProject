@@ -182,8 +182,6 @@ MonoBehaviour:
   portraitImage: {fileID: 991688744}
   radialFillImage: {fileID: 1660315185}
   stateText: {fileID: 133218550}
-  autoFindSpawner: 1
-  spawner: {fileID: 0}
 --- !u!114 &10043655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1736,6 +1734,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   deck: {fileID: 11400000, guid: 0f47c871046e70343ac85148d348cc5f, type: 2}
+  enemyHeroOverride: {fileID: 0}
+  enemyUsesPlayerHeroIfEmpty: 1
 --- !u!4 &644420900
 Transform:
   m_ObjectHideFlags: 0
@@ -2093,7 +2093,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 150, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &991688744
 MonoBehaviour:
@@ -2197,6 +2197,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   thinkEverySeconds: 3
+  useHero: 1
+  heroDeployDelay: 8
+  heroThinkEverySeconds: 0.35
+  castOnlyWhenEnemyInRange: 1
 --- !u!1 &1038989418
 GameObject:
   m_ObjectHideFlags: 0
@@ -3447,7 +3451,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 200, y: 200}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1660315185
 MonoBehaviour:

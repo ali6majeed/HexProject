@@ -17,6 +17,7 @@ public class HeroController : MonoBehaviour
 
     public bool IsAlive => myHealth != null && !myHealth.IsDead;
     public bool AbilityReady => abilityReady;
+    public Team OwnerTeam => myHealth != null ? myHealth.ownerTeam : Team.None;
 
     public float AbilityChargeNormalized
     {
@@ -97,6 +98,26 @@ public class HeroController : MonoBehaviour
         return IsAlive && heroCard != null && abilityReady;
     }
 
+    public bool HasEnemyInAbilityRange()
+    {
+        if (myHealth == null || heroCard == null) return false;
+
+        float radius = Mathf.Max(0.1f, heroCard.abilityRadius);
+        CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
+        for (int i = 0; i < all.Length; i++)
+        {
+            CombatHealth h = all[i];
+            if (h == null || h.IsDead) continue;
+            if (h == myHealth) continue;
+            if (h.ownerTeam == myHealth.ownerTeam) continue;
+
+            if (Vector3.Distance(transform.position, h.transform.position) <= radius)
+                return true;
+        }
+
+        return false;
+    }
+
     public bool UseAbility()
     {
         if (!CanUseAbility()) return false;
@@ -107,6 +128,7 @@ public class HeroController : MonoBehaviour
         Vector3 center = transform.position;
         float radius = Mathf.Max(0.1f, heroCard.abilityRadius);
         int damage = Mathf.Max(1, heroCard.abilityDamage);
+        int hits = 0;
 
         CombatHealth[] all = Object.FindObjectsByType<CombatHealth>(FindObjectsSortMode.None);
         for (int i = 0; i < all.Length; i++)
@@ -118,7 +140,10 @@ public class HeroController : MonoBehaviour
 
             float d = Vector3.Distance(center, h.transform.position);
             if (d <= radius)
+            {
                 h.TakeDamage(damage);
+                hits++;
+            }
         }
 
         if (heroCard.abilityVfxPrefab != null)
@@ -130,7 +155,29 @@ public class HeroController : MonoBehaviour
 
             Destroy(vfx, Mathf.Max(0.1f, heroCard.abilityVfxLifeTime));
         }
+        else
+        {
+            // simple visible fallback so the cast is obvious during testing
+            GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            ring.name = "HeroAbilityDebugSphere";
+            ring.transform.position = center;
+            ring.transform.localScale = Vector3.one * (radius * 2f);
 
+            Collider col = ring.GetComponent<Collider>();
+            if (col != null) Object.Destroy(col);
+
+            Renderer r = ring.GetComponent<Renderer>();
+            if (r != null)
+            {
+                Material m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                m.color = new Color(1f, 0.85f, 0.1f, 0.35f);
+                r.sharedMaterial = m;
+            }
+
+            Destroy(ring, 0.3f);
+        }
+
+        Debug.Log($"[HeroController] CAST {name} | team={OwnerTeam} | hits={hits} | radius={radius} | damage={damage}");
         return true;
     }
 
