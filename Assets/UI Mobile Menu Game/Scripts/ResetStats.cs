@@ -1,38 +1,26 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 public class ResetStats : StateMachineBehaviour
 {
-    // OnStateEnter is called when a transition starts and the state machine starts to evaluate this state
     override public void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        animator.ResetTrigger("open");
-        animator.ResetTrigger("close");
+        ResetIfExists(animator, "open");
+        ResetIfExists(animator, "close");
     }
 
-    // OnStateUpdate is called on each Update frame between OnStateEnter and OnStateExit callbacks
-    //override public void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
-    //{
-    //    
-    //}
+    private static void ResetIfExists(Animator animator, string parameterName)
+    {
+        if (animator == null || string.IsNullOrEmpty(parameterName))
+            return;
 
-    // OnStateExit is called when a transition ends and the state machine finishes evaluating this state
-    //override public void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
-    //{
-       // animator.ResetTrigger("open");
-        //animator.ResetTrigger("close");
-    //}
-
-    // OnStateMove is called right after Animator.OnAnimatorMove()
-    //override public void OnStateMove(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
-    //{
-    //    // Implement code that processes and affects root motion
-    //}
-
-    // OnStateIK is called right after Animator.OnAnimatorIK()
-    //override public void OnStateIK(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
-    //{
-    //    // Implement code that sets up animation IK (inverse kinematics)
-    //}
+        for (int i = 0; i < animator.parameterCount; i++)
+        {
+            AnimatorControllerParameter p = animator.parameters[i];
+            if (p != null && p.name == parameterName && p.type == AnimatorControllerParameterType.Trigger)
+            {
+                animator.ResetTrigger(parameterName);
+                return;
+            }
+        }
+    }
 }

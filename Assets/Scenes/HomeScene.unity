@@ -340,8 +340,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -70, y: -70}
-  m_SizeDelta: {x: 120, y: 35}
+  m_AnchoredPosition: {x: -84, y: -74}
+  m_SizeDelta: {x: 150, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &18592892
 MonoBehaviour:
@@ -363,8 +363,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1711,7 +1711,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7825,8 +7825,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 70, y: -70}
-  m_SizeDelta: {x: 120, y: 35}
+  m_AnchoredPosition: {x: 84, y: -74}
+  m_SizeDelta: {x: 150, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &579972190
 MonoBehaviour:
@@ -7848,8 +7848,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 0}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -18366,7 +18366,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  m_fontColor: {r: 0.78, g: 0.88, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -21522,7 +21522,7 @@ MonoBehaviour:
   tabMyHeroButton: {fileID: 579972192}
   tabMyHeroText: {fileID: 1434674796}
   activeTabTextColor: {r: 1, g: 1, b: 1, a: 1}
-  inactiveTabTextColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+  inactiveTabTextColor: {r: 0.78, g: 0.88, b: 1, a: 1}
   detailsPanel: {fileID: 1527877236}
   rebuildOnEnable: 1
   clearContentChildren: 1
@@ -27616,6 +27616,7 @@ GameObject:
   - component: {fileID: 2085459061}
   - component: {fileID: 2085459060}
   - component: {fileID: 2085459059}
+  - component: {fileID: 2085459063}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -27710,6 +27711,94 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &2085459063
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2085459058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff74b03e35297d34894a5ac5efbea1aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: fb3ab5d3443d9c94f9ae00e02ce71e44, type: 2}
+  canvas: {fileID: 2085459061}
+  topMenuRoot: {fileID: 1953324099}
+  panelsRoot: {fileID: 85992066}
+  panelHomeRoot: {fileID: 633750984}
+  panelCustomsRoot: {fileID: 1748914849}
+  bottomMenuRoot: {fileID: 2045292937}
+  topSettingsRoot: {fileID: 0}
+  topMailRoot: {fileID: 0}
+  gemsRoot: {fileID: 1233052114}
+  coinsRoot: {fileID: 1024929835}
+  freeCoinsButtonRoot: {fileID: 1940831025}
+  giftsButtonRoot: {fileID: 1072345145}
+  mode1Root: {fileID: 1820779032}
+  mode2Root: {fileID: 849568684}
+  mode3Root: {fileID: 673314989}
+  topBarBackground: {fileID: 1347118146}
+  gemsIcon: {fileID: 1622481150}
+  addGemsButtonIcon: {fileID: 1697788285}
+  coinsIcon: {fileID: 821672763}
+  addCoinsButtonIcon: {fileID: 1101377964}
+  homeBackground: {fileID: 1609922339}
+  logo: {fileID: 1556110336}
+  portraitAvatar: {fileID: 306094973}
+  optionConfigIcon: {fileID: 2090031106}
+  optionNotificationIcon: {fileID: 129443777}
+  freeCoinsButtonBackground: {fileID: 1940831028}
+  freeCoinsIcon: {fileID: 314251061}
+  giftsButtonBackground: {fileID: 1072345148}
+  giftsIcon: {fileID: 1429691214}
+  giftsNotificationIcon: {fileID: 1449548530}
+  mode1Background: {fileID: 149632355}
+  mode1Icon: {fileID: 1299662058}
+  mode1Label: {fileID: 1303079276}
+  mode2Background: {fileID: 240456822}
+  mode2Icon: {fileID: 191314105}
+  mode2Label: {fileID: 1337079701}
+  mode3Background: {fileID: 659969832}
+  mode3Icon: {fileID: 574291646}
+  mode3LabelMain: {fileID: 602657332}
+  mode3LabelSub: {fileID: 413817526}
+  bottomBarBackground: {fileID: 1497167862}
+  marketButton:
+    button: {fileID: 1178851996}
+    selection: {fileID: 902750490}
+    icon: {fileID: 874699107}
+    label: {fileID: 1481364762}
+  myTeamButtonBottom:
+    button: {fileID: 967679183}
+    selection: {fileID: 1715637845}
+    icon: {fileID: 1226261749}
+    label: {fileID: 362127113}
+  homeButtonBottom:
+    button: {fileID: 175312403}
+    selection: {fileID: 1271769588}
+    icon: {fileID: 1252210720}
+    label: {fileID: 1882838422}
+  friendsButtonBottom:
+    button: {fileID: 407271342}
+    selection: {fileID: 1894070258}
+    icon: {fileID: 1570215346}
+    label: {fileID: 2138306968}
+  rankingButtonBottom:
+    button: {fileID: 1878586719}
+    selection: {fileID: 571514277}
+    icon: {fileID: 1866370340}
+    label: {fileID: 1068080439}
+  panelCustomBackground: {fileID: 2091422145}
+  customHeaderTitle: {fileID: 166551640}
+  myTeamPanelLogic: {fileID: 1748914851}
+  myTeamTabButton: {fileID: 18592894}
+  myTeamTabImage: {fileID: 18592892}
+  myTeamTabText: {fileID: 161426180}
+  myHeroTabButton: {fileID: 579972192}
+  myHeroTabImage: {fileID: 579972190}
+  myHeroTabText: {fileID: 1434674796}
 --- !u!224 &2086367283 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 285610997017484407, guid: c8fde5412e13a104fabeb97edd5b9d46,

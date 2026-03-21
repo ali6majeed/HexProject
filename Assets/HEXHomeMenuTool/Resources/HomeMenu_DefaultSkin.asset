@@ -1,0 +1,213 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ef673b0bf681df43aac3689003259a5, type: 3}
+  m_Name: HomeMenu_DefaultSkin
+  m_EditorClassIdentifier: 
+  applyTopBar: 1
+  topBarBackground: {fileID: 0}
+  gemsIcon: {fileID: 0}
+  addGemsButtonIcon: {fileID: 0}
+  coinsIcon: {fileID: 0}
+  addCoinsButtonIcon: {fileID: 0}
+  applyHomePanel: 1
+  homeBackground: {fileID: 0}
+  logo: {fileID: 0}
+  portraitAvatar: {fileID: 0}
+  optionConfigIcon: {fileID: 0}
+  optionNotificationIcon: {fileID: 0}
+  freeCoinsButtonBackground: {fileID: 0}
+  freeCoinsIcon: {fileID: 0}
+  giftsButtonBackground: {fileID: 0}
+  giftsIcon: {fileID: 0}
+  giftsNotificationIcon: {fileID: 0}
+  applyModeButtons: 1
+  mode1Background: {fileID: 0}
+  mode1Icon: {fileID: 0}
+  mode2Background: {fileID: 0}
+  mode2Icon: {fileID: 0}
+  mode3Background: {fileID: 0}
+  mode3Icon: {fileID: 0}
+  applyBottomMenu: 1
+  bottomBarBackground: {fileID: 0}
+  bottomSelectionBackground: {fileID: 0}
+  marketIcon: {fileID: 0}
+  myTeamIcon: {fileID: 0}
+  homeIcon: {fileID: 0}
+  friendsIcon: {fileID: 0}
+  rankingIcon: {fileID: 0}
+  applyCustomPanel: 1
+  panelCustomBackground: {fileID: 0}
+  customHeaderTitle: MY TEAM
+  applyTabs: 1
+  myTeamTabActive: {fileID: 0}
+  myTeamTabInactive: {fileID: 0}
+  myHeroTabActive: {fileID: 0}
+  myHeroTabInactive: {fileID: 0}
+  myTeamTabSize: {x: 150, y: 52}
+  myHeroTabSize: {x: 150, y: 52}
+  myTeamTabAnchoredPosition: {x: -84, y: -74}
+  myHeroTabAnchoredPosition: {x: 84, y: -74}
+  myTeamTextOffset: {x: 0, y: 0}
+  myHeroTextOffset: {x: 0, y: 0}
+  tabFontSize: 24
+  activeTabTextColor: {r: 1, g: 1, b: 1, a: 1}
+  inactiveTabTextColor: {r: 0.78, g: 0.88, b: 1, a: 1}
+  myTeamHeaderTitle: MY TEAM
+  myHeroHeaderTitle: MY HERO
+  syncHeaderTitleWithTabs: 1
+  applyBottomLabelColors: 0
+  bottomLabelColor: {r: 1, g: 1, b: 1, a: 1}
+  applyLayout: 1
+  topSettingsLayout:
+    useCustomLayout: 0
+    anchoredPosition: {x: 0, y: 0}
+    sizeDelta: {x: 0, y: 0}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0.5, y: 0.5}
+    anchorMax: {x: 0.5, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  topMailLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -9.21, y: 0}
+    sizeDelta: {x: 0, y: 0}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0.5, y: 0.5}
+    anchorMax: {x: 0.5, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  topGemsLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -182.4, y: -7.16}
+    sizeDelta: {x: 67.58, y: 28.5}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 1, y: 0.5}
+    anchorMax: {x: 1, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  topCoinsLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -62.01367, y: -7.16}
+    sizeDelta: {x: 84.71, y: 28.5}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 1, y: 0.5}
+    anchorMax: {x: 1, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  freeCoinsLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 78.56, y: -215}
+    sizeDelta: {x: 139.87, y: 47.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  giftsLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 78.36144, y: -268.25128}
+    sizeDelta: {x: 139.47385, y: 47.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  mode1Layout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -59, y: -9}
+    sizeDelta: {x: 192.61, y: 69.3}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 1, y: 0.5}
+    anchorMax: {x: 1, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  mode2Layout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -62.98001, y: -93.90001}
+    sizeDelta: {x: 192.61, y: 69.3}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 1, y: 0.5}
+    anchorMax: {x: 1, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  mode3Layout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -62.98001, y: -178.20001}
+    sizeDelta: {x: 192.61, y: 69.3}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 1, y: 0.5}
+    anchorMax: {x: 1, y: 0.5}
+    pivot: {x: 0.5, y: 0.5}
+  bottomMarketLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 33.296444, y: -28.55}
+    sizeDelta: {x: 66.59289, y: 57.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  bottomMyTeamLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 99.88933, y: -28.55}
+    sizeDelta: {x: 66.59289, y: 57.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  bottomHomeLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 166.48222, y: -28.55}
+    sizeDelta: {x: 66.59289, y: 57.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  bottomFriendsLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 233.0751, y: -28.55}
+    sizeDelta: {x: 66.59289, y: 57.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  bottomRankingLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 299.668, y: -28.55}
+    sizeDelta: {x: 66.59289, y: 57.1}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0, y: 1}
+    anchorMax: {x: 0, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  tabMyTeamLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: -84, y: -74}
+    sizeDelta: {x: 150, y: 52}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0.5, y: 1}
+    anchorMax: {x: 0.5, y: 1}
+    pivot: {x: 0.5, y: 0.5}
+  tabMyHeroLayout:
+    useCustomLayout: 1
+    anchoredPosition: {x: 84, y: -74}
+    sizeDelta: {x: 150, y: 52}
+    localScale: {x: 1, y: 1, z: 1}
+    rotationZ: 0
+    anchorMin: {x: 0.5, y: 1}
+    anchorMax: {x: 0.5, y: 1}
+    pivot: {x: 0.5, y: 0.5}
