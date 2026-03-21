@@ -18,7 +18,7 @@ public class BattleHUDManagerWindow : EditorWindow
     public static void Open()
     {
         BattleHUDManagerWindow window = GetWindow<BattleHUDManagerWindow>(false, WindowTitle, true);
-        window.minSize = new Vector2(470f, 640f);
+        window.minSize = new Vector2(520f, 720f);
         window.Show();
     }
 
@@ -36,19 +36,18 @@ public class BattleHUDManagerWindow : EditorWindow
             workingCopy = BattleTopHUDSettingsData.CreateDefault();
 
         EditorGUILayout.Space(6f);
-        EditorGUILayout.HelpBox("One clean battle UI package. It preserves the current battle systems, adds the royal top HUD, and keeps all simple tweaks inside one tool.", MessageType.None);
+        EditorGUILayout.HelpBox("This tool now controls the royal Top HUD, hero button polish, world HP bars, and damage popups from one place. Gold Mine HP bars require the GoldMine object to already have CombatHealth.", MessageType.None);
 
         scroll = EditorGUILayout.BeginScrollView(scroll);
         DrawQuickActions();
         DrawGeneral();
         DrawLabels();
-        DrawLayout();
-        DrawFontsAndColors();
+        DrawTopHud();
         DrawPower();
-        DrawTopHudResources();
-        DrawCoreResources();
+        DrawHeroButton();
+        DrawWorldHpBars();
+        DrawResources();
         EditorGUILayout.EndScrollView();
-
         DrawFooter();
     }
 
@@ -80,14 +79,10 @@ public class BattleHUDManagerWindow : EditorWindow
         workingCopy.hudEnabled = EditorGUILayout.Toggle("HUD Enabled", workingCopy.hudEnabled);
         workingCopy.playerTeam = (Team)EditorGUILayout.EnumPopup("Player Team", workingCopy.playerTeam);
         workingCopy.enemyTeam = (Team)EditorGUILayout.EnumPopup("Enemy Team", workingCopy.enemyTeam);
-        workingCopy.showTimer = EditorGUILayout.Toggle("Show Timer", workingCopy.showTimer);
-        workingCopy.timeoutEnabled = EditorGUILayout.Toggle("End Battle At 0:00", workingCopy.timeoutEnabled);
-        workingCopy.matchDurationSeconds = EditorGUILayout.FloatField("Battle Duration (sec)", workingCopy.matchDurationSeconds);
-        workingCopy.showGold = EditorGUILayout.Toggle("Show Gold", workingCopy.showGold);
-        workingCopy.showPower = EditorGUILayout.Toggle("Show Power", workingCopy.showPower);
         workingCopy.referenceResolution = EditorGUILayout.Vector2Field("Reference Resolution", workingCopy.referenceResolution);
         workingCopy.matchWidthOrHeight = EditorGUILayout.Slider("Match Width/Height", workingCopy.matchWidthOrHeight, 0f, 1f);
-        workingCopy.sortingOrder = EditorGUILayout.IntField("Sorting Order", workingCopy.sortingOrder);
+        workingCopy.sortingOrder = EditorGUILayout.IntField("Top HUD Sorting Order", workingCopy.sortingOrder);
+        workingCopy.battleUiSortingOrder = EditorGUILayout.IntField("Battle UI Sorting Order", workingCopy.battleUiSortingOrder);
         EditorGUILayout.EndVertical();
     }
 
@@ -102,10 +97,15 @@ public class BattleHUDManagerWindow : EditorWindow
         EditorGUILayout.EndVertical();
     }
 
-    private void DrawLayout()
+    private void DrawTopHud()
     {
         EditorGUILayout.BeginVertical("box");
-        EditorGUILayout.LabelField("Layout / Positions", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Top HUD", EditorStyles.boldLabel);
+        workingCopy.showTimer = EditorGUILayout.Toggle("Show Timer", workingCopy.showTimer);
+        workingCopy.timeoutEnabled = EditorGUILayout.Toggle("End Battle At 0:00", workingCopy.timeoutEnabled);
+        workingCopy.matchDurationSeconds = EditorGUILayout.FloatField("Battle Duration (sec)", workingCopy.matchDurationSeconds);
+        workingCopy.showGold = EditorGUILayout.Toggle("Show Gold", workingCopy.showGold);
+        workingCopy.showPower = EditorGUILayout.Toggle("Show Power", workingCopy.showPower);
         workingCopy.timerOffset = EditorGUILayout.Vector2Field("Timer Offset", workingCopy.timerOffset);
         workingCopy.goldOffset = EditorGUILayout.Vector2Field("Gold Offset", workingCopy.goldOffset);
         workingCopy.playerPowerOffset = EditorGUILayout.Vector2Field("Player Power Offset", workingCopy.playerPowerOffset);
@@ -116,13 +116,6 @@ public class BattleHUDManagerWindow : EditorWindow
         workingCopy.timerTextYOffset = EditorGUILayout.FloatField("Timer Text Y Offset", workingCopy.timerTextYOffset);
         workingCopy.goldTextYOffset = EditorGUILayout.FloatField("Gold Text Y Offset", workingCopy.goldTextYOffset);
         workingCopy.powerTextYOffset = EditorGUILayout.FloatField("Power Text Y Offset", workingCopy.powerTextYOffset);
-        EditorGUILayout.EndVertical();
-    }
-
-    private void DrawFontsAndColors()
-    {
-        EditorGUILayout.BeginVertical("box");
-        EditorGUILayout.LabelField("Fonts & Colors", EditorStyles.boldLabel);
         workingCopy.timerValueFontSize = EditorGUILayout.FloatField("Timer Font Size", workingCopy.timerValueFontSize);
         workingCopy.goldValueFontSize = EditorGUILayout.FloatField("Gold Font Size", workingCopy.goldValueFontSize);
         workingCopy.powerValueFontSize = EditorGUILayout.FloatField("Power Font Size", workingCopy.powerValueFontSize);
@@ -151,38 +144,87 @@ public class BattleHUDManagerWindow : EditorWindow
         EditorGUILayout.EndVertical();
     }
 
-    private void DrawTopHudResources()
+    private void DrawHeroButton()
     {
         EditorGUILayout.BeginVertical("box");
-        EditorGUILayout.LabelField("Royal Top HUD Resources", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("These are the new royal top HUD images. Replacing them here changes the look without touching code.", MessageType.None);
+        EditorGUILayout.LabelField("Hero Button", EditorStyles.boldLabel);
+        EditorGUILayout.HelpBox("These settings polish the existing HeroButton_Right. They do not replace your hero logic.", MessageType.None);
+        workingCopy.heroButtonOffset = EditorGUILayout.Vector2Field("Hero Button Offset", workingCopy.heroButtonOffset);
+        workingCopy.heroButtonScale = EditorGUILayout.FloatField("Hero Button Scale", workingCopy.heroButtonScale);
+        workingCopy.heroPortraitScale = EditorGUILayout.FloatField("Portrait Scale", workingCopy.heroPortraitScale);
+        workingCopy.heroPortraitYOffset = EditorGUILayout.FloatField("Portrait Y Offset", workingCopy.heroPortraitYOffset);
+        workingCopy.heroStateTextYOffset = EditorGUILayout.FloatField("State Text Y Offset", workingCopy.heroStateTextYOffset);
+        workingCopy.heroLabelYOffset = EditorGUILayout.FloatField("Label Y Offset", workingCopy.heroLabelYOffset);
+        workingCopy.heroLabelFontSize = EditorGUILayout.FloatField("Label Font Size", workingCopy.heroLabelFontSize);
+        EditorGUILayout.EndVertical();
+    }
+
+    private void DrawWorldHpBars()
+    {
+        EditorGUILayout.BeginVertical("box");
+        EditorGUILayout.LabelField("World HP Bars & Damage", EditorStyles.boldLabel);
+        workingCopy.showWorldHpBars = EditorGUILayout.Toggle("Show World HP Bars", workingCopy.showWorldHpBars);
+        workingCopy.showMainBaseHpBars = EditorGUILayout.Toggle("Show Main Base HP Bars", workingCopy.showMainBaseHpBars);
+        workingCopy.showBuildingHpBars = EditorGUILayout.Toggle("Show Building / GoldMine HP Bars", workingCopy.showBuildingHpBars);
+        workingCopy.showHeroHpBars = EditorGUILayout.Toggle("Show Hero HP Bars", workingCopy.showHeroHpBars);
+        workingCopy.showUnitHpBars = EditorGUILayout.Toggle("Show Unit HP Bars", workingCopy.showUnitHpBars);
+        workingCopy.showMainBaseValueText = EditorGUILayout.Toggle("Show Main Base Value Text", workingCopy.showMainBaseValueText);
+        workingCopy.showNonBaseValueText = EditorGUILayout.Toggle("Show Non-Base Value Text", workingCopy.showNonBaseValueText);
+        workingCopy.mainBaseBarScale = EditorGUILayout.FloatField("Main Base Bar Scale", workingCopy.mainBaseBarScale);
+        workingCopy.buildingBarScale = EditorGUILayout.FloatField("Building / GoldMine Bar Scale", workingCopy.buildingBarScale);
+        workingCopy.heroBarScale = EditorGUILayout.FloatField("Hero Bar Scale", workingCopy.heroBarScale);
+        workingCopy.unitBarScale = EditorGUILayout.FloatField("Unit Bar Scale", workingCopy.unitBarScale);
+        workingCopy.mainBaseBarScreenOffset = EditorGUILayout.Vector2Field("Main Base Screen Offset", workingCopy.mainBaseBarScreenOffset);
+        workingCopy.buildingBarScreenOffset = EditorGUILayout.Vector2Field("Building / GoldMine Screen Offset", workingCopy.buildingBarScreenOffset);
+        workingCopy.heroBarScreenOffset = EditorGUILayout.Vector2Field("Hero Screen Offset", workingCopy.heroBarScreenOffset);
+        workingCopy.unitBarScreenOffset = EditorGUILayout.Vector2Field("Unit Screen Offset", workingCopy.unitBarScreenOffset);
+        workingCopy.showDamagePopups = EditorGUILayout.Toggle("Show Damage Popups", workingCopy.showDamagePopups);
+        workingCopy.damagePopupScale = EditorGUILayout.FloatField("Damage Popup Scale", workingCopy.damagePopupScale);
+        workingCopy.damagePopupRisePixels = EditorGUILayout.FloatField("Damage Popup Rise Pixels", workingCopy.damagePopupRisePixels);
+        EditorGUILayout.HelpBox("Gold Mine HP bars appear only if the GoldMine object already has CombatHealth. This tool styles and positions the bar; it does not add HP logic to objects that do not have health.", MessageType.Info);
+        EditorGUILayout.EndVertical();
+    }
+
+    private void DrawResources()
+    {
+        EditorGUILayout.BeginVertical("box");
+        EditorGUILayout.LabelField("Resources", EditorStyles.boldLabel);
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Ping Style Folder", GUILayout.Height(26f)))
+        if (GUILayout.Button("Ping Style Folder", GUILayout.Height(24f)))
             PingFolder(RoyalStyleFolder);
-        if (GUILayout.Button("Reveal In Explorer", GUILayout.Height(26f)))
+        if (GUILayout.Button("Reveal In Explorer", GUILayout.Height(24f)))
             EditorUtility.RevealInFinder(Path.GetFullPath(RoyalStyleFolder));
         EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.Space(4f);
+        EditorGUILayout.LabelField("Top HUD", EditorStyles.miniBoldLabel);
         DrawResourceSlot(RoyalStyleFolder, "royal_timer_crest", "Timer Crest");
         DrawResourceSlot(RoyalStyleFolder, "royal_gold_chip", "Gold Chip");
         DrawResourceSlot(RoyalStyleFolder, "royal_gold_glow", "Gold Glow");
         DrawResourceSlot(RoyalStyleFolder, "royal_power_chip_left", "Player Power Chip");
         DrawResourceSlot(RoyalStyleFolder, "royal_power_chip_right", "Enemy Power Chip");
-        EditorGUILayout.EndVertical();
-    }
 
-    private void DrawCoreResources()
-    {
-        EditorGUILayout.BeginVertical("box");
-        EditorGUILayout.LabelField("Core Battle UI Resources", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("These are the existing banner / hero button resources that stay working inside the merged package.", MessageType.None);
+        EditorGUILayout.Space(4f);
+        EditorGUILayout.LabelField("Player Banners", EditorStyles.miniBoldLabel);
         DrawResourceSlot(RoyalStyleFolder, "panel_frame_left", "Player Banner Left");
-        DrawResourceSlot(RoyalStyleFolder, "panel_frame_right", "Player Banner Right");
+        DrawResourceSlot(RoyalStyleFolder, "panel_frame_right", "Enemy Banner Right");
         DrawResourceSlot(RoyalStyleFolder, "panel_badge_ring", "Badge Ring");
-        DrawResourceSlot(RoyalStyleFolder, "hero_button_bg", "Hero Button Background");
+        DrawResourceSlot(BattleUiFolder, "teamA_badge", "Team A Badge");
+        DrawResourceSlot(BattleUiFolder, "teamB_badge", "Team B Badge");
+
+        EditorGUILayout.Space(4f);
+        EditorGUILayout.LabelField("Hero Button", EditorStyles.miniBoldLabel);
+        DrawResourceSlot(RoyalStyleFolder, "hero_button_bg", "Hero Button BG");
         DrawResourceSlot(RoyalStyleFolder, "hero_button_frame", "Hero Button Frame");
         DrawResourceSlot(RoyalStyleFolder, "hero_label_plate", "Hero Label Plate");
-        DrawTextureSlot(BattleUiFolder, "teamA_badge", "Team A Badge");
-        DrawTextureSlot(BattleUiFolder, "teamB_badge", "Team B Badge");
+
+        EditorGUILayout.Space(4f);
+        EditorGUILayout.LabelField("HP Bars & Damage", EditorStyles.miniBoldLabel);
+        DrawResourceSlot(RoyalStyleFolder, "bar_frame_main", "Main Bar Frame");
+        DrawResourceSlot(RoyalStyleFolder, "bar_fill_main", "Main Bar Fill");
+        DrawResourceSlot(RoyalStyleFolder, "bar_frame_small", "Small Bar Frame");
+        DrawResourceSlot(RoyalStyleFolder, "bar_fill_small", "Small Bar Fill");
+        DrawResourceSlot(RoyalStyleFolder, "damage_popup_glow", "Damage Popup Glow");
         EditorGUILayout.EndVertical();
     }
 
@@ -196,11 +238,6 @@ public class BattleHUDManagerWindow : EditorWindow
         if (GUILayout.Button("Replace PNG", GUILayout.Width(92f)))
             ReplaceSlot(folder, slotName);
         EditorGUILayout.EndHorizontal();
-    }
-
-    private void DrawTextureSlot(string folder, string slotName, string label)
-    {
-        DrawResourceSlot(folder, slotName, label);
     }
 
     private void DrawFooter()
@@ -258,7 +295,7 @@ public class BattleHUDManagerWindow : EditorWindow
             config = go.AddComponent<BattleTopHUDSceneConfig>();
         }
 
-        Undo.RecordObject(config, "Apply BattleTopHUD Settings To Scene");
+        Undo.RecordObject(config, "Apply Battle HUD Settings To Scene");
         if (config.settings == null)
             config.settings = BattleTopHUDSettingsData.CreateDefault();
         config.settings.CopyFrom(workingCopy);
@@ -270,12 +307,16 @@ public class BattleHUDManagerWindow : EditorWindow
 
         if (Application.isPlaying)
         {
-            BattleTopHUDRuntimeRoot runtime = Object.FindFirstObjectByType<BattleTopHUDRuntimeRoot>();
-            if (runtime != null)
-                runtime.ApplySettings(config.GetRuntimeCopy());
+            BattleTopHUDRuntimeRoot topHud = Object.FindFirstObjectByType<BattleTopHUDRuntimeRoot>();
+            if (topHud != null)
+                topHud.ApplySettings(config.GetRuntimeCopy());
+
+            BattleUIRuntimeRoot battleUi = Object.FindFirstObjectByType<BattleUIRuntimeRoot>();
+            if (battleUi != null)
+                battleUi.ApplySettings(config.GetRuntimeCopy());
         }
 
-        EditorUtility.DisplayDialog("HEX Battle HUD", "Scene override applied. Save the scene, then test the runtime HUD.", "OK");
+        EditorUtility.DisplayDialog("HEX Battle HUD", "Scene override applied. Save the scene, then test the runtime UI.", "OK");
     }
 
     private void SaveDefaultsAsset()
@@ -293,7 +334,7 @@ public class BattleHUDManagerWindow : EditorWindow
             AssetDatabase.CreateAsset(asset, BattleTopHUDSettingsProvider.DefaultsAssetPath);
         }
 
-        Undo.RecordObject(asset, "Save BattleTopHUD Defaults");
+        Undo.RecordObject(asset, "Save Battle HUD Defaults");
         asset.settings.CopyFrom(workingCopy);
         asset.settings.Sanitize();
         EditorUtility.SetDirty(asset);

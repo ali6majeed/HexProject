@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67c7c03430e4fd3478a9a674c3b89464, type: 3}
+  m_Name: BattleTopHUDDefaults
+  m_EditorClassIdentifier: 
+  settings:
+    schemaVersion: 11
+    hudEnabled: 1
+    playerTeam: 1
+    enemyTeam: 2
+    referenceResolution: {x: 1170, y: 2532}
+    matchWidthOrHeight: 0.55
+    sortingOrder: 4680
+    battleUiSortingOrder: 4500
+    showTimer: 1
+    timeoutEnabled: 1
+    matchDurationSeconds: 180
+    tiesFavorPlayer: 1
+    compareMainBaseHpFirst: 1
+    showGold: 1
+    showPower: 1
+    showWorldHpBars: 1
+    showMainBaseHpBars: 1
+    showBuildingHpBars: 1
+    showHeroHpBars: 1
+    showUnitHpBars: 1
+    showDamagePopups: 1
+    goldPrefix: 
+    playerPowerPrefix: Power
+    enemyPowerPrefix: Power
+    timerOffset: {x: 0, y: -2}
+    goldOffset: {x: 0, y: -88}
+    playerPowerOffset: {x: 36, y: -124}
+    enemyPowerOffset: {x: -36, y: -124}
+    timerCrestSize: {x: 360, y: 126}
+    goldChipSize: {x: 164, y: 52}
+    powerChipSize: {x: 248, y: 56}
+    timerTextYOffset: 12
+    goldTextYOffset: -1
+    powerTextYOffset: 0
+    timerValueFontSize: 48
+    goldValueFontSize: 28
+    powerValueFontSize: 22
+    panelShadowColor: {r: 0, g: 0, b: 0, a: 0.34}
+    timerTextColor: {r: 1, g: 0.97, b: 0.89, a: 1}
+    goldTextColor: {r: 1, g: 0.9, b: 0.36, a: 1}
+    playerPowerTextColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+    enemyPowerTextColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+    includeUnitsInPower: 1
+    includeHeroesInPower: 1
+    includeMainBasesInPower: 0
+    includeBuildingsInPower: 0
+    useCurrentHpForPower: 1
+    hpWeight: 1
+    attackWeight: 4
+    defenseWeight: 2
+    heroAbilityWeight: 0.75
+    powerRefreshInterval: 0.25
+    heroButtonOffset: {x: 0, y: 0}
+    heroButtonScale: 1
+    heroPortraitScale: 1
+    heroPortraitYOffset: 36
+    heroStateTextYOffset: -18
+    heroLabelYOffset: -54
+    heroLabelFontSize: 17
+    mainBaseBarScale: 1
+    buildingBarScale: 1
+    heroBarScale: 1
+    unitBarScale: 1
+    mainBaseBarScreenOffset: {x: 0, y: 0}
+    buildingBarScreenOffset: {x: 0, y: 0}
+    heroBarScreenOffset: {x: 0, y: 0}
+    unitBarScreenOffset: {x: 0, y: 0}
+    showMainBaseValueText: 1
+    showNonBaseValueText: 0
+    damagePopupScale: 1
+    damagePopupRisePixels: 78

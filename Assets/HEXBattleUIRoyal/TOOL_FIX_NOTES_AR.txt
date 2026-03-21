@@ -1,0 +1,16 @@
+هذه الحزمة تصلح التول فقط ولا تغيّر الأصول البصرية الحالية.
+
+الذي تم إصلاحه:
+- إصلاح Save Defaults وعدم ظهور خطأ BattleTopHUDDefaultsAsset.
+- فصل BattleTopHUDDefaultsAsset / BattleTopHUDSceneConfig / BattleTopHUDSettingsProvider في ملفات مستقلة.
+- توسيع التول لتشمل:
+  - Top HUD
+  - Hero Button
+  - World HP Bars
+  - Damage Popups
+  - Replace PNG لمعظم عناصر الواجهة الحالية
+- تطبيق الإعدادات مباشرة أثناء Play على Top HUD و Battle UI.
+
+مهم:
+- Gold Mine HP bar يظهر فقط إذا كان GoldMine نفسه عليه CombatHealth.
+- هذه الحزمة لا تضيف منطق HP للكائنات التي لا تملك Health أصلًا، لكنها تتحكم بالشكل والحجم والموقع إذا كان Health موجودًا.

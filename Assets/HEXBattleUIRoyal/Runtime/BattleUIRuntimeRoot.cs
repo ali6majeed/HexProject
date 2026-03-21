@@ -25,12 +25,16 @@ public class BattleUIRuntimeRoot : MonoBehaviour
     private BattleUIProfiles profiles;
     private Camera cachedCamera;
     private BattleUIHeroButtonPolish heroButtonPolish;
+    private BattleTopHUDSettingsData settings;
 
     private void Awake()
     {
+        settings = BattleTopHUDSettingsProvider.LoadRuntimeSettings();
+        settings.Sanitize();
         BuildCanvas();
         BuildPlayerPanels();
         heroButtonPolish = gameObject.AddComponent<BattleUIHeroButtonPolish>();
+        heroButtonPolish.ApplySettings(settings);
         profiles = BattleUIProfiles.LoadOrDefault();
     }
 
@@ -64,7 +68,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         canvas = gameObject.GetComponent<Canvas>();
         if (canvas == null) canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 4500;
+        canvas.sortingOrder = settings != null ? settings.battleUiSortingOrder : 4500;
         canvas.pixelPerfect = false;
 
         GraphicRaycaster raycaster = gameObject.GetComponent<GraphicRaycaster>();
@@ -74,9 +78,9 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         CanvasScaler scaler = gameObject.GetComponent<CanvasScaler>();
         if (scaler == null) scaler = gameObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080f, 1920f);
+        scaler.referenceResolution = settings != null ? settings.referenceResolution : new Vector2(1080f, 1920f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-        scaler.matchWidthOrHeight = 1f;
+        scaler.matchWidthOrHeight = settings != null ? settings.matchWidthOrHeight : 1f;
 
         safeAreaRoot = CreateRect("SafeArea", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         safeAreaRoot.gameObject.AddComponent<BattleUISafeArea>();
@@ -278,7 +282,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         item.alwaysVisible = targetType == BattleUITargetType.MainBase;
         item.visibleUntil = item.alwaysVisible ? float.MaxValue : 0f;
         item.root.gameObject.SetActive(true);
-        item.showValueText = targetType == BattleUITargetType.MainBase;
+        item.showValueText = targetType == BattleUITargetType.MainBase ? (settings == null || settings.showMainBaseValueText) : (settings != null && settings.showNonBaseValueText);
 
         SetIgnoreRaycast(root.gameObject);
         ApplySize(item);
@@ -347,6 +351,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
             item.hpText.text = item.health.currentHP > 0 ? item.health.currentHP.ToString() : string.Empty;
 
         bool visible = item.alwaysVisible || forceShow || Time.unscaledTime <= item.visibleUntil;
+        if (!ShouldShowType(item.targetType)) visible = false;
         if (item.health.currentHP <= 0) visible = false;
 
         if (item.canvasGroup != null)
@@ -378,6 +383,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
             RectTransformUtility.ScreenPointToLocalPointInRectangle(overlayRoot, screen, null, out local);
             if (item.anchor != null)
                 local += item.anchor.screenOffset;
+            local += GetTypeScreenOffset(item.targetType);
 
             item.root.anchoredPosition = local;
 
@@ -390,6 +396,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
     private void SpawnDamagePopup(TrackedHealthUI item, int damage)
     {
         if (item == null || item.health == null || damage <= 0) return;
+        if (settings != null && !settings.showDamagePopups) return;
 
         RectTransform root = CreateRect("DamagePopup", popupLayer, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(118f, 54f));
         Image glow = root.gameObject.AddComponent<Image>();
@@ -417,7 +424,7 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         popup.anchor = item.anchor;
         popup.createdAt = Time.unscaledTime;
         popup.life = 0.85f;
-        popup.risePixels = 78f;
+        popup.risePixels = settings != null ? settings.damagePopupRisePixels : 78f;
         popup.randomX = UnityEngine.Random.Range(-18f, 18f);
         popups.Add(popup);
     }
@@ -458,7 +465,8 @@ public class BattleUIRuntimeRoot : MonoBehaviour
             float eased = 1f - Mathf.Pow(1f - t, 2f);
             popup.root.anchoredPosition = local + new Vector2(popup.randomX, eased * popup.risePixels);
             popup.canvasGroup.alpha = 1f - t;
-            popup.root.localScale = Vector3.one * (1f + (0.08f * (1f - t)));
+            float popupScale = settings != null ? settings.damagePopupScale : 1f;
+            popup.root.localScale = Vector3.one * popupScale * (1f + (0.08f * (1f - t)));
         }
     }
 
@@ -498,6 +506,10 @@ public class BattleUIRuntimeRoot : MonoBehaviour
             height = 14f;
             padding = 3f;
         }
+
+        float typeScale = GetTypeScale(item.targetType);
+        width *= typeScale;
+        height *= typeScale;
 
         if (item.anchor != null)
         {
@@ -563,6 +575,84 @@ public class BattleUIRuntimeRoot : MonoBehaviour
         }
 
         return cachedCamera;
+    }
+
+    public void ApplySettings(BattleTopHUDSettingsData newSettings)
+    {
+        settings = newSettings != null ? newSettings.Clone() : BattleTopHUDSettingsData.CreateDefault();
+        settings.Sanitize();
+
+        if (canvas != null)
+        {
+            canvas.sortingOrder = settings.battleUiSortingOrder;
+            CanvasScaler scaler = canvas.GetComponent<CanvasScaler>();
+            if (scaler != null)
+            {
+                scaler.referenceResolution = settings.referenceResolution;
+                scaler.matchWidthOrHeight = settings.matchWidthOrHeight;
+            }
+        }
+
+        if (heroButtonPolish != null)
+            heroButtonPolish.ApplySettings(settings);
+
+        foreach (KeyValuePair<int, TrackedHealthUI> kv in tracked)
+        {
+            if (kv.Value == null) continue;
+            kv.Value.showValueText = kv.Value.targetType == BattleUITargetType.MainBase ? settings.showMainBaseValueText : settings.showNonBaseValueText;
+            ApplySize(kv.Value);
+            RefreshHealthVisual(kv.Value, true);
+        }
+    }
+
+    private bool ShouldShowType(BattleUITargetType type)
+    {
+        if (settings != null && !settings.showWorldHpBars) return false;
+        if (settings == null) return true;
+
+        switch (type)
+        {
+            case BattleUITargetType.MainBase: return settings.showMainBaseHpBars;
+            case BattleUITargetType.Hero: return settings.showHeroHpBars;
+            case BattleUITargetType.Unit: return settings.showUnitHpBars;
+            case BattleUITargetType.Barracks:
+            case BattleUITargetType.GoldMine:
+            case BattleUITargetType.GenericBuilding:
+                return settings.showBuildingHpBars;
+            default: return true;
+        }
+    }
+
+    private float GetTypeScale(BattleUITargetType type)
+    {
+        if (settings == null) return 1f;
+        switch (type)
+        {
+            case BattleUITargetType.MainBase: return settings.mainBaseBarScale;
+            case BattleUITargetType.Hero: return settings.heroBarScale;
+            case BattleUITargetType.Unit: return settings.unitBarScale;
+            case BattleUITargetType.Barracks:
+            case BattleUITargetType.GoldMine:
+            case BattleUITargetType.GenericBuilding:
+                return settings.buildingBarScale;
+            default: return 1f;
+        }
+    }
+
+    private Vector2 GetTypeScreenOffset(BattleUITargetType type)
+    {
+        if (settings == null) return Vector2.zero;
+        switch (type)
+        {
+            case BattleUITargetType.MainBase: return settings.mainBaseBarScreenOffset;
+            case BattleUITargetType.Hero: return settings.heroBarScreenOffset;
+            case BattleUITargetType.Unit: return settings.unitBarScreenOffset;
+            case BattleUITargetType.Barracks:
+            case BattleUITargetType.GoldMine:
+            case BattleUITargetType.GenericBuilding:
+                return settings.buildingBarScreenOffset;
+            default: return Vector2.zero;
+        }
     }
 
     private RectTransform CreateRect(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 anchoredPosition, Vector2 size)

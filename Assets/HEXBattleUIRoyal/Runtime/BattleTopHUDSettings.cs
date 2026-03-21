@@ -4,7 +4,7 @@ using UnityEngine;
 [Serializable]
 public class BattleTopHUDSettingsData
 {
-    public const int CurrentSchemaVersion = 10;
+    public const int CurrentSchemaVersion = 11;
 
     [HideInInspector] public int schemaVersion = CurrentSchemaVersion;
 
@@ -17,6 +17,7 @@ public class BattleTopHUDSettingsData
     public Vector2 referenceResolution = new Vector2(1170f, 2532f);
     [Range(0f, 1f)] public float matchWidthOrHeight = 0.55f;
     public int sortingOrder = 4680;
+    public int battleUiSortingOrder = 4500;
 
     [Header("Timer")]
     public bool showTimer = true;
@@ -28,34 +29,40 @@ public class BattleTopHUDSettingsData
     [Header("Visibility")]
     public bool showGold = true;
     public bool showPower = true;
+    public bool showWorldHpBars = true;
+    public bool showMainBaseHpBars = true;
+    public bool showBuildingHpBars = true;
+    public bool showHeroHpBars = true;
+    public bool showUnitHpBars = true;
+    public bool showDamagePopups = true;
 
     [Header("Labels")]
     public string goldPrefix = string.Empty;
     public string playerPowerPrefix = "Power";
     public string enemyPowerPrefix = "Power";
 
-    [Header("Layout / Positions")]
+    [Header("Top HUD Layout")]
     public Vector2 timerOffset = new Vector2(0f, -2f);
     public Vector2 goldOffset = new Vector2(0f, -88f);
     public Vector2 playerPowerOffset = new Vector2(36f, -124f);
     public Vector2 enemyPowerOffset = new Vector2(-36f, -124f);
 
-    [Header("Sizes")]
+    [Header("Top HUD Sizes")]
     public Vector2 timerCrestSize = new Vector2(360f, 126f);
     public Vector2 goldChipSize = new Vector2(164f, 52f);
     public Vector2 powerChipSize = new Vector2(248f, 56f);
 
-    [Header("Text Nudge")]
+    [Header("Top HUD Text Nudge")]
     public float timerTextYOffset = 12f;
     public float goldTextYOffset = -1f;
     public float powerTextYOffset = 0f;
 
-    [Header("Fonts")]
+    [Header("Top HUD Fonts")]
     public float timerValueFontSize = 48f;
     public float goldValueFontSize = 28f;
     public float powerValueFontSize = 22f;
 
-    [Header("Colors")]
+    [Header("Top HUD Colors")]
     public Color panelShadowColor = new Color(0f, 0f, 0f, 0.34f);
     public Color timerTextColor = new Color(1f, 0.97f, 0.89f, 1f);
     public Color goldTextColor = new Color(1f, 0.90f, 0.36f, 1f);
@@ -74,6 +81,31 @@ public class BattleTopHUDSettingsData
     public float heroAbilityWeight = 0.75f;
     public float powerRefreshInterval = 0.25f;
 
+    [Header("Hero Button")]
+    public Vector2 heroButtonOffset = Vector2.zero;
+    public float heroButtonScale = 1f;
+    public float heroPortraitScale = 1f;
+    public float heroPortraitYOffset = 36f;
+    public float heroStateTextYOffset = -18f;
+    public float heroLabelYOffset = -54f;
+    public float heroLabelFontSize = 17f;
+
+    [Header("World HP Bars")]
+    public float mainBaseBarScale = 1f;
+    public float buildingBarScale = 1f;
+    public float heroBarScale = 1f;
+    public float unitBarScale = 1f;
+    public Vector2 mainBaseBarScreenOffset = Vector2.zero;
+    public Vector2 buildingBarScreenOffset = Vector2.zero;
+    public Vector2 heroBarScreenOffset = Vector2.zero;
+    public Vector2 unitBarScreenOffset = Vector2.zero;
+    public bool showMainBaseValueText = true;
+    public bool showNonBaseValueText = false;
+
+    [Header("Damage Popups")]
+    public float damagePopupScale = 1f;
+    public float damagePopupRisePixels = 78f;
+
     public void CopyFrom(BattleTopHUDSettingsData other)
     {
         if (other == null) return;
@@ -84,6 +116,7 @@ public class BattleTopHUDSettingsData
         referenceResolution = other.referenceResolution;
         matchWidthOrHeight = other.matchWidthOrHeight;
         sortingOrder = other.sortingOrder;
+        battleUiSortingOrder = other.battleUiSortingOrder;
         showTimer = other.showTimer;
         timeoutEnabled = other.timeoutEnabled;
         matchDurationSeconds = other.matchDurationSeconds;
@@ -91,6 +124,12 @@ public class BattleTopHUDSettingsData
         compareMainBaseHpFirst = other.compareMainBaseHpFirst;
         showGold = other.showGold;
         showPower = other.showPower;
+        showWorldHpBars = other.showWorldHpBars;
+        showMainBaseHpBars = other.showMainBaseHpBars;
+        showBuildingHpBars = other.showBuildingHpBars;
+        showHeroHpBars = other.showHeroHpBars;
+        showUnitHpBars = other.showUnitHpBars;
+        showDamagePopups = other.showDamagePopups;
         goldPrefix = other.goldPrefix;
         playerPowerPrefix = other.playerPowerPrefix;
         enemyPowerPrefix = other.enemyPowerPrefix;
@@ -122,6 +161,25 @@ public class BattleTopHUDSettingsData
         defenseWeight = other.defenseWeight;
         heroAbilityWeight = other.heroAbilityWeight;
         powerRefreshInterval = other.powerRefreshInterval;
+        heroButtonOffset = other.heroButtonOffset;
+        heroButtonScale = other.heroButtonScale;
+        heroPortraitScale = other.heroPortraitScale;
+        heroPortraitYOffset = other.heroPortraitYOffset;
+        heroStateTextYOffset = other.heroStateTextYOffset;
+        heroLabelYOffset = other.heroLabelYOffset;
+        heroLabelFontSize = other.heroLabelFontSize;
+        mainBaseBarScale = other.mainBaseBarScale;
+        buildingBarScale = other.buildingBarScale;
+        heroBarScale = other.heroBarScale;
+        unitBarScale = other.unitBarScale;
+        mainBaseBarScreenOffset = other.mainBaseBarScreenOffset;
+        buildingBarScreenOffset = other.buildingBarScreenOffset;
+        heroBarScreenOffset = other.heroBarScreenOffset;
+        unitBarScreenOffset = other.unitBarScreenOffset;
+        showMainBaseValueText = other.showMainBaseValueText;
+        showNonBaseValueText = other.showNonBaseValueText;
+        damagePopupScale = other.damagePopupScale;
+        damagePopupRisePixels = other.damagePopupRisePixels;
     }
 
     public BattleTopHUDSettingsData Clone()
@@ -136,11 +194,18 @@ public class BattleTopHUDSettingsData
         referenceResolution = new Vector2(1170f, 2532f);
         matchWidthOrHeight = 0.55f;
         sortingOrder = 4680;
+        battleUiSortingOrder = 4500;
         showTimer = true;
         timeoutEnabled = true;
         matchDurationSeconds = 180f;
         showGold = true;
         showPower = true;
+        showWorldHpBars = true;
+        showMainBaseHpBars = true;
+        showBuildingHpBars = true;
+        showHeroHpBars = true;
+        showUnitHpBars = true;
+        showDamagePopups = true;
         goldPrefix = string.Empty;
         playerPowerPrefix = "Power";
         enemyPowerPrefix = "Power";
@@ -162,6 +227,35 @@ public class BattleTopHUDSettingsData
         goldTextColor = new Color(1f, 0.90f, 0.36f, 1f);
         playerPowerTextColor = new Color(1f, 0.96f, 0.88f, 1f);
         enemyPowerTextColor = new Color(1f, 0.96f, 0.88f, 1f);
+        includeUnitsInPower = true;
+        includeHeroesInPower = true;
+        includeMainBasesInPower = false;
+        includeBuildingsInPower = false;
+        useCurrentHpForPower = true;
+        hpWeight = 1f;
+        attackWeight = 4f;
+        defenseWeight = 2f;
+        heroAbilityWeight = 0.75f;
+        powerRefreshInterval = 0.25f;
+        heroButtonOffset = Vector2.zero;
+        heroButtonScale = 1f;
+        heroPortraitScale = 1f;
+        heroPortraitYOffset = 36f;
+        heroStateTextYOffset = -18f;
+        heroLabelYOffset = -54f;
+        heroLabelFontSize = 17f;
+        mainBaseBarScale = 1f;
+        buildingBarScale = 1f;
+        heroBarScale = 1f;
+        unitBarScale = 1f;
+        mainBaseBarScreenOffset = Vector2.zero;
+        buildingBarScreenOffset = Vector2.zero;
+        heroBarScreenOffset = Vector2.zero;
+        unitBarScreenOffset = Vector2.zero;
+        showMainBaseValueText = true;
+        showNonBaseValueText = false;
+        damagePopupScale = 1f;
+        damagePopupRisePixels = 78f;
     }
 
     public void Sanitize()
@@ -180,6 +274,7 @@ public class BattleTopHUDSettingsData
         referenceResolution.y = Mathf.Max(568f, referenceResolution.y);
         matchWidthOrHeight = Mathf.Clamp01(matchWidthOrHeight);
         sortingOrder = Mathf.Clamp(sortingOrder, -32768, 32767);
+        battleUiSortingOrder = Mathf.Clamp(battleUiSortingOrder, -32768, 32767);
 
         matchDurationSeconds = Mathf.Max(1f, matchDurationSeconds);
         timerCrestSize.x = Mathf.Max(120f, timerCrestSize.x);
@@ -192,6 +287,15 @@ public class BattleTopHUDSettingsData
         timerValueFontSize = Mathf.Max(8f, timerValueFontSize);
         goldValueFontSize = Mathf.Max(8f, goldValueFontSize);
         powerValueFontSize = Mathf.Max(8f, powerValueFontSize);
+        heroButtonScale = Mathf.Max(0.2f, heroButtonScale);
+        heroPortraitScale = Mathf.Max(0.2f, heroPortraitScale);
+        heroLabelFontSize = Mathf.Max(8f, heroLabelFontSize);
+        mainBaseBarScale = Mathf.Max(0.2f, mainBaseBarScale);
+        buildingBarScale = Mathf.Max(0.2f, buildingBarScale);
+        heroBarScale = Mathf.Max(0.2f, heroBarScale);
+        unitBarScale = Mathf.Max(0.2f, unitBarScale);
+        damagePopupScale = Mathf.Max(0.2f, damagePopupScale);
+        damagePopupRisePixels = Mathf.Max(5f, damagePopupRisePixels);
 
         hpWeight = Mathf.Max(0f, hpWeight);
         attackWeight = Mathf.Max(0f, attackWeight);
@@ -211,53 +315,5 @@ public class BattleTopHUDSettingsData
         data.ApplyExactRoyalPreset();
         data.Sanitize();
         return data;
-    }
-}
-
-public class BattleTopHUDDefaultsAsset : ScriptableObject
-{
-    public BattleTopHUDSettingsData settings = BattleTopHUDSettingsData.CreateDefault();
-
-    public BattleTopHUDSettingsData GetRuntimeCopy()
-    {
-        if (settings == null)
-            settings = BattleTopHUDSettingsData.CreateDefault();
-        BattleTopHUDSettingsData copy = settings.Clone();
-        copy.Sanitize();
-        return copy;
-    }
-}
-
-[DisallowMultipleComponent]
-public class BattleTopHUDSceneConfig : MonoBehaviour
-{
-    public BattleTopHUDSettingsData settings = BattleTopHUDSettingsData.CreateDefault();
-
-    public BattleTopHUDSettingsData GetRuntimeCopy()
-    {
-        if (settings == null)
-            settings = BattleTopHUDSettingsData.CreateDefault();
-        BattleTopHUDSettingsData copy = settings.Clone();
-        copy.Sanitize();
-        return copy;
-    }
-}
-
-public static class BattleTopHUDSettingsProvider
-{
-    public const string DefaultsAssetPath = "Assets/HEXBattleUIRoyal/Resources/BattleTopHUDDefaults.asset";
-    public const string DefaultsResourcesPath = "BattleTopHUDDefaults";
-
-    public static BattleTopHUDSettingsData LoadRuntimeSettings()
-    {
-        BattleTopHUDSceneConfig sceneConfig = UnityEngine.Object.FindFirstObjectByType<BattleTopHUDSceneConfig>();
-        if (sceneConfig != null)
-            return sceneConfig.GetRuntimeCopy();
-
-        BattleTopHUDDefaultsAsset defaults = Resources.Load<BattleTopHUDDefaultsAsset>(DefaultsResourcesPath);
-        if (defaults != null)
-            return defaults.GetRuntimeCopy();
-
-        return BattleTopHUDSettingsData.CreateDefault();
     }
 }
