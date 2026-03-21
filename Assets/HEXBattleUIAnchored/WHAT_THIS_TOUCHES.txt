@@ -1,8 +1,0 @@
-This style pack updates the visual layer of:
-- BattleUIRuntimeRoot.cs
-- BattleUIHeroButtonPolish.cs
-- Adds BattleUIStyleRuntime.cs
-- Adds BattleUIStyleManagerWindow.cs
-- Adds Resources/BattleUI/Style/*.png
-
-It is intended as a visual upgrade over the stable anchored UI setup.

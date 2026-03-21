@@ -1,0 +1,20 @@
+DELETE THESE OLD FOLDERS BEFORE IMPORTING THIS PACKAGE:
+
+Assets/HEXBattleUIAnchored
+Assets/HEXBattleTopHUD
+Assets/Settings/HEXBattleTopHUD
+Assets/HEX_BattleTopHUD_Pro_v2
+Assets/HEX_BattleTopHUD_Pro_Refresh
+Assets/HEX_BattleTopHUD_Pro_V3_Compact
+Assets/HEX_BattleUI_Royal_Merged_OneTool
+Assets/HEX_BattleUI_Royal_Merged_OneTool_v2
+
+ALSO DELETE THESE SCENE OBJECTS IF THEY EXIST:
+HEX_BattleTopHUD_SceneConfig
+HEX_BattleTopHUD_Runtime
+__HEX_BattleTopHUD_RuntimeInstaller
+HEX_BattleUI_Runtime
+__HEX_BattleUI_RuntimeInstaller
+
+THEN COPY ONLY:
+Assets/HEXBattleUIRoyal
