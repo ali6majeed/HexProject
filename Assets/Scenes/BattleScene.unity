@@ -1304,6 +1304,122 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!1 &346650724
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 346650726}
+  - component: {fileID: 346650725}
+  m_Layer: 0
+  m_Name: HEX_BattleTopHUD_SceneConfig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &346650725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346650724}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a792a2ffb557c645bc6a59c9a10873d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  settings:
+    schemaVersion: 11
+    hudEnabled: 1
+    playerTeam: 1
+    enemyTeam: 2
+    referenceResolution: {x: 1170, y: 2532}
+    matchWidthOrHeight: 0.55
+    sortingOrder: 4680
+    battleUiSortingOrder: 4500
+    showTimer: 1
+    timeoutEnabled: 1
+    matchDurationSeconds: 180
+    tiesFavorPlayer: 1
+    compareMainBaseHpFirst: 1
+    showGold: 1
+    showPower: 1
+    showWorldHpBars: 1
+    showMainBaseHpBars: 1
+    showBuildingHpBars: 1
+    showHeroHpBars: 1
+    showUnitHpBars: 1
+    showDamagePopups: 1
+    goldPrefix: 
+    playerPowerPrefix: Power
+    enemyPowerPrefix: Power
+    timerOffset: {x: 0, y: -2}
+    goldOffset: {x: 0, y: -88}
+    playerPowerOffset: {x: 36, y: -124}
+    enemyPowerOffset: {x: -36, y: -124}
+    timerCrestSize: {x: 360, y: 126}
+    goldChipSize: {x: 164, y: 52}
+    powerChipSize: {x: 248, y: 56}
+    timerTextYOffset: 12
+    goldTextYOffset: -1
+    powerTextYOffset: 0
+    timerValueFontSize: 48
+    goldValueFontSize: 28
+    powerValueFontSize: 22
+    panelShadowColor: {r: 0, g: 0, b: 0, a: 0.34}
+    timerTextColor: {r: 1, g: 0.97, b: 0.89, a: 1}
+    goldTextColor: {r: 1, g: 0.9, b: 0.36, a: 1}
+    playerPowerTextColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+    enemyPowerTextColor: {r: 1, g: 0.96, b: 0.88, a: 1}
+    includeUnitsInPower: 1
+    includeHeroesInPower: 1
+    includeMainBasesInPower: 0
+    includeBuildingsInPower: 0
+    useCurrentHpForPower: 1
+    hpWeight: 1
+    attackWeight: 4
+    defenseWeight: 2
+    heroAbilityWeight: 0.75
+    powerRefreshInterval: 0.25
+    heroButtonOffset: {x: -121, y: -374}
+    heroButtonScale: 1
+    heroPortraitScale: 1
+    heroPortraitYOffset: 0
+    heroStateTextYOffset: 0
+    heroLabelYOffset: 0
+    heroLabelFontSize: 17
+    mainBaseBarScale: 1
+    buildingBarScale: 1
+    heroBarScale: 1
+    unitBarScale: 1
+    mainBaseBarScreenOffset: {x: 0, y: 0}
+    buildingBarScreenOffset: {x: 0, y: 0}
+    heroBarScreenOffset: {x: 0, y: 0}
+    unitBarScreenOffset: {x: 0, y: 0}
+    showMainBaseValueText: 1
+    showNonBaseValueText: 0
+    damagePopupScale: 1
+    damagePopupRisePixels: 78
+--- !u!4 &346650726
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 346650724}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1783,21 +1899,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!115 &769379727
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: BattleTopHUDSceneConfig
-  m_Namespace: 
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -3086,96 +3187,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1660315183}
   m_CullTransparentMesh: 1
---- !u!1 &1660945537
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1660945539}
-  - component: {fileID: 1660945538}
-  m_Layer: 0
-  m_Name: HEX_BattleTopHUD_SceneConfig
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1660945538
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1660945537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 769379727}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  settings:
-    schemaVersion: 10
-    hudEnabled: 1
-    playerTeam: 1
-    enemyTeam: 2
-    referenceResolution: {x: 1170, y: 2532}
-    matchWidthOrHeight: 0.55
-    sortingOrder: 4680
-    showTimer: 1
-    timeoutEnabled: 1
-    matchDurationSeconds: 180
-    tiesFavorPlayer: 1
-    compareMainBaseHpFirst: 1
-    showGold: 1
-    showPower: 1
-    goldPrefix: 
-    playerPowerPrefix: Power
-    enemyPowerPrefix: Power
-    timerOffset: {x: 0, y: -2}
-    goldOffset: {x: 0, y: -88}
-    playerPowerOffset: {x: 36, y: -124}
-    enemyPowerOffset: {x: -36, y: -124}
-    timerCrestSize: {x: 360, y: 126}
-    goldChipSize: {x: 164, y: 52}
-    powerChipSize: {x: 248, y: 56}
-    timerTextYOffset: 12
-    goldTextYOffset: -1
-    powerTextYOffset: 0
-    timerValueFontSize: 48
-    goldValueFontSize: 28
-    powerValueFontSize: 22
-    panelShadowColor: {r: 0, g: 0, b: 0, a: 0.34}
-    timerTextColor: {r: 1, g: 0.97, b: 0.89, a: 1}
-    goldTextColor: {r: 1, g: 0.9, b: 0.36, a: 1}
-    playerPowerTextColor: {r: 1, g: 0.96, b: 0.88, a: 1}
-    enemyPowerTextColor: {r: 1, g: 0.96, b: 0.88, a: 1}
-    includeUnitsInPower: 1
-    includeHeroesInPower: 1
-    includeMainBasesInPower: 0
-    includeBuildingsInPower: 0
-    useCurrentHpForPower: 1
-    hpWeight: 1
-    attackWeight: 4
-    defenseWeight: 2
-    heroAbilityWeight: 0.75
-    powerRefreshInterval: 0.25
---- !u!4 &1660945539
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1660945537}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1866351869
 GameObject:
   m_ObjectHideFlags: 0
@@ -3546,4 +3557,4 @@ SceneRoots:
   - {fileID: 732269661}
   - {fileID: 678345588}
   - {fileID: 222516377}
-  - {fileID: 1660945539}
+  - {fileID: 346650726}

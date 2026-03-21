@@ -65,12 +65,12 @@ MonoBehaviour:
     defenseWeight: 2
     heroAbilityWeight: 0.75
     powerRefreshInterval: 0.25
-    heroButtonOffset: {x: 0, y: 0}
+    heroButtonOffset: {x: -121, y: -374}
     heroButtonScale: 1
     heroPortraitScale: 1
-    heroPortraitYOffset: 36
-    heroStateTextYOffset: -18
-    heroLabelYOffset: -54
+    heroPortraitYOffset: 0
+    heroStateTextYOffset: 0
+    heroLabelYOffset: 0
     heroLabelFontSize: 17
     mainBaseBarScale: 1
     buildingBarScale: 1
