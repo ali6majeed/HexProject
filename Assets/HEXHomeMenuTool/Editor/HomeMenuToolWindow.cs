@@ -92,7 +92,7 @@ public class HomeMenuToolWindow : EditorWindow
     {
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.LabelField("Quick Actions", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("Art = change sprites. Layout = change position, size, anchor and scale. Settings/Mail can now be spawned as separate overlay icons if the scene has no real objects for them.", MessageType.None);
+        EditorGUILayout.HelpBox("Art = change sprites. Layout = change position, size, anchor and scale. Config / Notification now use the real scene objects under Panel_Home/IconsOption.", MessageType.None);
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Ping Art Folder", GUILayout.Height(26f)))
@@ -285,8 +285,9 @@ public class HomeMenuToolWindow : EditorWindow
 
         _applier.canvas = canvas;
         _applier.profile = _applier.profile != null ? _applier.profile : LoadOrCreateDefaultProfile();
-        FillMissingProfileArt(_applier.profile);
         _applier.AutoFindReferences();
+        CaptureCurrentSceneSpritesIntoEmptyProfileSlots(_applier);
+        FillMissingProfileArt(_applier.profile);
         _applier.EnsureAllLayoutsCapturedToProfile();
         _applier.ApplySkin();
 
@@ -306,6 +307,7 @@ public class HomeMenuToolWindow : EditorWindow
 
         Undo.RecordObject(_applier, "Auto Find Home Menu References");
         _applier.AutoFindReferences();
+        CaptureCurrentSceneSpritesIntoEmptyProfileSlots(_applier);
         EditorUtility.SetDirty(_applier);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
     }
@@ -464,8 +466,8 @@ public class HomeMenuToolWindow : EditorWindow
     {
         switch (slot)
         {
-            case HomeMenuLayoutSlot.TopSettings: return "topSettingsLayout";
-            case HomeMenuLayoutSlot.TopMail: return "topMailLayout";
+            case HomeMenuLayoutSlot.Config: return "topSettingsLayout";
+            case HomeMenuLayoutSlot.Notification: return "topMailLayout";
             case HomeMenuLayoutSlot.TopGems: return "topGemsLayout";
             case HomeMenuLayoutSlot.TopCoins: return "topCoinsLayout";
             case HomeMenuLayoutSlot.FreeCoins: return "freeCoinsLayout";
@@ -513,6 +515,65 @@ public class HomeMenuToolWindow : EditorWindow
         }
 
         return fallbackRoot != null ? fallbackRoot : fallbackAny;
+    }
+
+
+    private static void CaptureCurrentSceneSpritesIntoEmptyProfileSlots(HomeMenuSkinApplier target)
+    {
+        if (target == null || target.profile == null)
+            return;
+
+        HomeMenuSkinProfile p = target.profile;
+
+        AssignSpriteIfNull(ref p.topBarBackground, target.topBarBackground);
+        AssignSpriteIfNull(ref p.topSettingsIcon, target.topSettingsImage);
+        AssignSpriteIfNull(ref p.topMailIcon, target.topMailImage);
+        AssignSpriteIfNull(ref p.gemsIcon, target.gemsIcon);
+        AssignSpriteIfNull(ref p.addGemsButtonIcon, target.addGemsButtonIcon);
+        AssignSpriteIfNull(ref p.coinsIcon, target.coinsIcon);
+        AssignSpriteIfNull(ref p.addCoinsButtonIcon, target.addCoinsButtonIcon);
+
+        AssignSpriteIfNull(ref p.homeBackground, target.homeBackground);
+        AssignSpriteIfNull(ref p.logo, target.logo);
+        AssignSpriteIfNull(ref p.portraitAvatar, target.portraitAvatar);
+        AssignSpriteIfNull(ref p.optionConfigIcon, target.optionConfigIcon);
+        AssignSpriteIfNull(ref p.optionNotificationIcon, target.optionNotificationIcon);
+        AssignSpriteIfNull(ref p.freeCoinsButtonBackground, target.freeCoinsButtonBackground);
+        AssignSpriteIfNull(ref p.freeCoinsIcon, target.freeCoinsIcon);
+        AssignSpriteIfNull(ref p.giftsButtonBackground, target.giftsButtonBackground);
+        AssignSpriteIfNull(ref p.giftsIcon, target.giftsIcon);
+        AssignSpriteIfNull(ref p.giftsNotificationIcon, target.giftsNotificationIcon);
+
+        AssignSpriteIfNull(ref p.mode1Background, target.mode1Background);
+        AssignSpriteIfNull(ref p.mode1Icon, target.mode1Icon);
+        AssignSpriteIfNull(ref p.mode2Background, target.mode2Background);
+        AssignSpriteIfNull(ref p.mode2Icon, target.mode2Icon);
+        AssignSpriteIfNull(ref p.mode3Background, target.mode3Background);
+        AssignSpriteIfNull(ref p.mode3Icon, target.mode3Icon);
+
+        AssignSpriteIfNull(ref p.bottomBarBackground, target.bottomBarBackground);
+        AssignSpriteIfNull(ref p.bottomSelectionBackground, target.marketButton != null ? target.marketButton.selection : null);
+        AssignSpriteIfNull(ref p.marketIcon, target.marketButton != null ? target.marketButton.icon : null);
+        AssignSpriteIfNull(ref p.myTeamIcon, target.myTeamButtonBottom != null ? target.myTeamButtonBottom.icon : null);
+        AssignSpriteIfNull(ref p.homeIcon, target.homeButtonBottom != null ? target.homeButtonBottom.icon : null);
+        AssignSpriteIfNull(ref p.friendsIcon, target.friendsButtonBottom != null ? target.friendsButtonBottom.icon : null);
+        AssignSpriteIfNull(ref p.rankingIcon, target.rankingButtonBottom != null ? target.rankingButtonBottom.icon : null);
+
+        AssignSpriteIfNull(ref p.panelCustomBackground, target.panelCustomBackground);
+        AssignSpriteIfNull(ref p.myTeamTabActive, target.myTeamTabImage);
+        AssignSpriteIfNull(ref p.myTeamTabInactive, target.myTeamTabImage);
+        AssignSpriteIfNull(ref p.myHeroTabActive, target.myHeroTabImage);
+        AssignSpriteIfNull(ref p.myHeroTabInactive, target.myHeroTabImage);
+
+        EditorUtility.SetDirty(p);
+    }
+
+    private static void AssignSpriteIfNull(ref Sprite field, UnityEngine.UI.Image image)
+    {
+        if (field != null || image == null)
+            return;
+
+        field = image.sprite;
     }
 
     private static void FillMissingProfileArt(HomeMenuSkinProfile profile)

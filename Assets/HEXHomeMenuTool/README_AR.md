@@ -1,3 +1,9 @@
+# HEX Home Menu Tool v9
+
+- هذه النسخة تنظف عناصر الـ overlay القديمة `HEX_Tool_TopSettings` و `HEX_Tool_TopMail` تلقائيًا.
+- لم يعد التول يفرض `Preserve Aspect = true` على كل الصور، لذلك لن تنكمش الخلفيات بعد الآن.
+- إذا كنت مركب نسخة أقدم، يكفي أن تستبدل مجلد `Assets/HEXHomeMenuTool` ثم تضغط `Install / Refresh On Current Scene`.
+
 # HEX Home Menu Tool v6
 
 هذه النسخة تصلّح نقطتين مهمات:

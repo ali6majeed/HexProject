@@ -143,6 +143,7 @@ public class HomeMenuSkinApplier : MonoBehaviour
         Transform root = canvas.transform;
 
         topMenuRoot = FindDeep(root, "TopMenu");
+        CleanupLegacyTopOverlayTargets();
         panelsRoot = FindDeep(root, "Panels");
         panelHomeRoot = FindPath(root, "Panels/Panel_Home");
         panelCustomsRoot = FindPath(root, "Panels/Panel_Customs");
@@ -154,11 +155,10 @@ public class HomeMenuSkinApplier : MonoBehaviour
         coinsIcon = GetImage(root, "TopMenu/Coins/IconMoney");
         addCoinsButtonIcon = GetImage(root, "TopMenu/Coins/ButtonAddCoins");
 
-        topSettingsRoot = FindRectByNames(topMenuRoot, "settings", "config", "option", "options", "gear");
-        topMailRoot = FindRectByNames(topMenuRoot, "mail", "message", "messages", "email", "letter");
-        EnsureTopOverlayTargets();
-        topSettingsImage = GetDirectOrChildImage(topSettingsRoot);
-        topMailImage = GetDirectOrChildImage(topMailRoot);
+        topSettingsRoot = GetRect(root, "Panels/Panel_Home/IconsOption/Config");
+        topMailRoot = GetRect(root, "Panels/Panel_Home/IconsOption/Notification");
+        topSettingsImage = GetImage(root, "Panels/Panel_Home/IconsOption/Config");
+        topMailImage = GetImage(root, "Panels/Panel_Home/IconsOption/Notification");
         gemsRoot = GetRect(root, "TopMenu/Gems");
         coinsRoot = GetRect(root, "TopMenu/Coins");
 
@@ -367,8 +367,8 @@ public class HomeMenuSkinApplier : MonoBehaviour
     {
         switch (slot)
         {
-            case HomeMenuLayoutSlot.TopSettings: return topSettingsRoot;
-            case HomeMenuLayoutSlot.TopMail: return topMailRoot;
+            case HomeMenuLayoutSlot.Config: return topSettingsRoot;
+            case HomeMenuLayoutSlot.Notification: return topMailRoot;
             case HomeMenuLayoutSlot.TopGems: return gemsRoot;
             case HomeMenuLayoutSlot.TopCoins: return coinsRoot;
             case HomeMenuLayoutSlot.FreeCoins: return freeCoinsButtonRoot;
@@ -394,8 +394,8 @@ public class HomeMenuSkinApplier : MonoBehaviour
 
         switch (slot)
         {
-            case HomeMenuLayoutSlot.TopSettings: return profile.topSettingsLayout;
-            case HomeMenuLayoutSlot.TopMail: return profile.topMailLayout;
+            case HomeMenuLayoutSlot.Config: return profile.topSettingsLayout;
+            case HomeMenuLayoutSlot.Notification: return profile.topMailLayout;
             case HomeMenuLayoutSlot.TopGems: return profile.topGemsLayout;
             case HomeMenuLayoutSlot.TopCoins: return profile.topCoinsLayout;
             case HomeMenuLayoutSlot.FreeCoins: return profile.freeCoinsLayout;
@@ -521,7 +521,8 @@ public class HomeMenuSkinApplier : MonoBehaviour
             return;
 
         image.sprite = sprite;
-        image.preserveAspect = true;
+        // Keep the existing Preserve Aspect setting from the live scene.
+        // For full-width backgrounds, forcing preserveAspect=true shrinks the UI.
     }
 
     private static void ApplyTextColor(TMP_Text text, Color color)
@@ -604,61 +605,35 @@ public class HomeMenuSkinApplier : MonoBehaviour
         target.localEulerAngles = angles;
     }
 
-    private void EnsureTopOverlayTargets()
+
+    private void CleanupLegacyTopOverlayTargets()
     {
         if (topMenuRoot == null)
             return;
 
-        if (topSettingsRoot == null)
-            topSettingsRoot = EnsureOverlayRect(topMenuRoot, "HEX_Tool_TopSettings", new Vector2(30f, -28f), new Vector2(34f, 34f));
-
-        if (topMailRoot == null)
-            topMailRoot = EnsureOverlayRect(topMenuRoot, "HEX_Tool_TopMail", new Vector2(83f, -28f), new Vector2(42f, 28f));
+        CleanupLegacyChild(topMenuRoot, "HEX_Tool_TopSettings");
+        CleanupLegacyChild(topMenuRoot, "HEX_Tool_TopMail");
     }
 
-    private static RectTransform EnsureOverlayRect(Transform parent, string name, Vector2 anchoredPosition, Vector2 sizeDelta)
+    private static void CleanupLegacyChild(Transform parent, string childName)
     {
         if (parent == null)
-            return null;
+            return;
 
-        Transform existing = parent.Find(name);
-        RectTransform rt = existing as RectTransform;
-        if (rt == null)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            go.layer = parent.gameObject.layer;
-            rt = go.GetComponent<RectTransform>();
-            rt.SetParent(parent, false);
-        }
+        Transform child = parent.Find(childName);
+        if (child == null)
+            return;
 
-        rt.anchorMin = new Vector2(0f, 1f);
-        rt.anchorMax = new Vector2(0f, 1f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = anchoredPosition;
-        rt.sizeDelta = sizeDelta;
-        rt.SetAsLastSibling();
-
-        Image img = rt.GetComponent<Image>();
-        if (img == null)
-            img = rt.gameObject.AddComponent<Image>();
-        img.preserveAspect = true;
-        img.raycastTarget = false;
-        img.color = Color.white;
-
-        return rt;
+#if UNITY_EDITOR
+        if (!Application.isPlaying)
+            Object.DestroyImmediate(child.gameObject);
+        else
+            Object.Destroy(child.gameObject);
+#else
+        Object.Destroy(child.gameObject);
+#endif
     }
 
-    private static Image GetDirectOrChildImage(RectTransform rt)
-    {
-        if (rt == null)
-            return null;
-
-        Image direct = rt.GetComponent<Image>();
-        if (direct != null)
-            return direct;
-
-        return rt.GetComponentInChildren<Image>(true);
-    }
 
     private static bool IsUsableRootCanvas(Canvas c)
     {

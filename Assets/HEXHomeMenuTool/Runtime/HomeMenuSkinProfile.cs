@@ -2,8 +2,8 @@ using UnityEngine;
 
 public enum HomeMenuLayoutSlot
 {
-    TopSettings,
-    TopMail,
+    Config,
+    Notification,
     TopGems,
     TopCoins,
     FreeCoins,

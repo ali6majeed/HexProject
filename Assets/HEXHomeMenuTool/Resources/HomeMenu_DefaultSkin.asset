@@ -13,41 +13,47 @@ MonoBehaviour:
   m_Name: HomeMenu_DefaultSkin
   m_EditorClassIdentifier: 
   applyTopBar: 1
-  topBarBackground: {fileID: 0}
-  topSettingsIcon: {fileID: 21300000, guid: cd4758faf876ace48b295de880fac57a, type: 3}
-  topMailIcon: {fileID: 21300000, guid: 7c0f2b4bd8f51c6498628f635b385053, type: 3}
-  gemsIcon: {fileID: 0}
-  addGemsButtonIcon: {fileID: 0}
-  coinsIcon: {fileID: 0}
-  addCoinsButtonIcon: {fileID: 0}
+  topBarBackground: {fileID: 21300000, guid: d5332a8c72c20b345afeea7b55267e10, type: 3}
+  topSettingsIcon: {fileID: 21300000, guid: afd264240cf1ac94db32f52a4e161423, type: 3}
+  topMailIcon: {fileID: 21300000, guid: 5a192b8c9ac50494880a6b50131c20c1, type: 3}
+  gemsIcon: {fileID: 21300000, guid: 1c60dd3276089364fbc3418535fa885e, type: 3}
+  addGemsButtonIcon: {fileID: 21300000, guid: 354636f962ed7244d9ca52e23742a476, type: 3}
+  coinsIcon: {fileID: 21300000, guid: 9e0c030471b36fd48a690e0a8b57e277, type: 3}
+  addCoinsButtonIcon: {fileID: 21300000, guid: 354636f962ed7244d9ca52e23742a476, type: 3}
   applyHomePanel: 1
-  homeBackground: {fileID: 0}
-  logo: {fileID: 0}
-  portraitAvatar: {fileID: 0}
-  optionConfigIcon: {fileID: 0}
-  optionNotificationIcon: {fileID: 0}
-  freeCoinsButtonBackground: {fileID: 0}
-  freeCoinsIcon: {fileID: 0}
-  giftsButtonBackground: {fileID: 0}
-  giftsIcon: {fileID: 0}
-  giftsNotificationIcon: {fileID: 0}
+  homeBackground: {fileID: 21300000, guid: 0af7a39263fa22f419a88d935d55e80a, type: 3}
+  logo: {fileID: 21300000, guid: 31aa908e77676df4682ebc065e106c51, type: 3}
+  portraitAvatar: {fileID: 21300000, guid: e0ab0d72f44e1f048ac5943f6b47a9c1, type: 3}
+  optionConfigIcon: {fileID: 21300000, guid: afd264240cf1ac94db32f52a4e161423, type: 3}
+  optionNotificationIcon: {fileID: 21300000, guid: 5a192b8c9ac50494880a6b50131c20c1,
+    type: 3}
+  freeCoinsButtonBackground: {fileID: 21300000, guid: ffdb6706eb39027409463a46d85000aa,
+    type: 3}
+  freeCoinsIcon: {fileID: 21300000, guid: 8c67350331b7558498d51b61ab2b0a2e, type: 3}
+  giftsButtonBackground: {fileID: 21300000, guid: e60c7edffc39d544d8763429b806de83,
+    type: 3}
+  giftsIcon: {fileID: 21300000, guid: 51492e7e51c562b49a1717cf02d5954c, type: 3}
+  giftsNotificationIcon: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
   applyModeButtons: 1
-  mode1Background: {fileID: 0}
-  mode1Icon: {fileID: 0}
-  mode2Background: {fileID: 0}
-  mode2Icon: {fileID: 0}
-  mode3Background: {fileID: 0}
-  mode3Icon: {fileID: 0}
+  mode1Background: {fileID: 21300000, guid: ffdb6706eb39027409463a46d85000aa, type: 3}
+  mode1Icon: {fileID: 21300000, guid: 93108d4c4974c504485c4636448ded41, type: 3}
+  mode2Background: {fileID: 21300000, guid: 30df375aa5d0ee8488b242127761d2c2, type: 3}
+  mode2Icon: {fileID: 21300000, guid: 82588d42fb08d7b45bae85d084bc3d5d, type: 3}
+  mode3Background: {fileID: 21300000, guid: e60c7edffc39d544d8763429b806de83, type: 3}
+  mode3Icon: {fileID: 21300000, guid: 233c0a45fc3a48547b3ad32a9e67fa9e, type: 3}
   applyBottomMenu: 1
-  bottomBarBackground: {fileID: 0}
-  bottomSelectionBackground: {fileID: 0}
-  marketIcon: {fileID: 0}
-  myTeamIcon: {fileID: 0}
-  homeIcon: {fileID: 0}
-  friendsIcon: {fileID: 0}
-  rankingIcon: {fileID: 0}
+  bottomBarBackground: {fileID: 21300000, guid: 5ea9d0a48b081a24ab5b3cad1e5ab649,
+    type: 3}
+  bottomSelectionBackground: {fileID: 21300000, guid: 644cfb71397f41c47a23b87dcc76f4b3,
+    type: 3}
+  marketIcon: {fileID: 21300000, guid: 6cbe6812c08ceb34a9382f6ee6855930, type: 3}
+  myTeamIcon: {fileID: 21300000, guid: 90657737ef2244340a46132e0af780ee, type: 3}
+  homeIcon: {fileID: 21300000, guid: 93108d4c4974c504485c4636448ded41, type: 3}
+  friendsIcon: {fileID: 21300000, guid: 5ff1c0dbf412bcf4a93662c53962aeb7, type: 3}
+  rankingIcon: {fileID: 21300000, guid: bd6daa2cc614a1842a7f7fe4d7e6a3b0, type: 3}
   applyCustomPanel: 1
-  panelCustomBackground: {fileID: 0}
+  panelCustomBackground: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f,
+    type: 3}
   customHeaderTitle: MY TEAM
   applyTabs: 1
   myTeamTabActive: {fileID: 0}
@@ -72,18 +78,18 @@ MonoBehaviour:
   topSettingsLayout:
     useCustomLayout: 1
     hasCapturedSceneValues: 1
-    anchoredPosition: {x: 0, y: 0}
-    sizeDelta: {x: 0, y: 0}
+    anchoredPosition: {x: 19.055054, y: 0.0000092983}
+    sizeDelta: {x: 38.11, y: 31.5}
     localScale: {x: 1, y: 1, z: 1}
     rotationZ: 0
-    anchorMin: {x: 0.5, y: 0.5}
-    anchorMax: {x: 0.5, y: 0.5}
+    anchorMin: {x: 0, y: 0.5}
+    anchorMax: {x: 0, y: 0.5}
     pivot: {x: 0.5, y: 0.5}
   topMailLayout:
     useCustomLayout: 1
     hasCapturedSceneValues: 1
-    anchoredPosition: {x: -9.21, y: 0}
-    sizeDelta: {x: 0, y: 0}
+    anchoredPosition: {x: 17.36, y: -0.000012875}
+    sizeDelta: {x: 34.72, y: 24.815}
     localScale: {x: 1, y: 1, z: 1}
     rotationZ: 0
     anchorMin: {x: 0.5, y: 0.5}
