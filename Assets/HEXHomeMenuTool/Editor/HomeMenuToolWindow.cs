@@ -92,7 +92,7 @@ public class HomeMenuToolWindow : EditorWindow
     {
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.LabelField("Quick Actions", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("Art = change sprites. Layout = change position, size, anchor and scale.", MessageType.None);
+        EditorGUILayout.HelpBox("Art = change sprites. Layout = change position, size, anchor and scale. Settings/Mail can now be spawned as separate overlay icons if the scene has no real objects for them.", MessageType.None);
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Ping Art Folder", GUILayout.Height(26f)))
@@ -150,7 +150,7 @@ public class HomeMenuToolWindow : EditorWindow
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.LabelField("Art Profile", EditorStyles.boldLabel);
         SerializedObject so = new SerializedObject(_applier.profile);
-        DrawGroup(so, "Top Bar", "applyTopBar", new[] { "topBarBackground", "gemsIcon", "addGemsButtonIcon", "coinsIcon", "addCoinsButtonIcon" });
+        DrawGroup(so, "Top Bar", "applyTopBar", new[] { "topBarBackground", "topSettingsIcon", "topMailIcon", "gemsIcon", "addGemsButtonIcon", "coinsIcon", "addCoinsButtonIcon" });
         DrawGroup(so, "Home Panel", "applyHomePanel", new[] { "homeBackground", "logo", "portraitAvatar", "optionConfigIcon", "optionNotificationIcon", "freeCoinsButtonBackground", "freeCoinsIcon", "giftsButtonBackground", "giftsIcon", "giftsNotificationIcon" });
         DrawGroup(so, "Mode Buttons", "applyModeButtons", new[] { "mode1Background", "mode1Icon", "mode2Background", "mode2Icon", "mode3Background", "mode3Icon" });
         DrawGroup(so, "Bottom Menu", "applyBottomMenu", new[] { "bottomBarBackground", "bottomSelectionBackground", "marketIcon", "myTeamIcon", "homeIcon", "friendsIcon", "rankingIcon", "applyBottomLabelColors", "bottomLabelColor" });
@@ -195,6 +195,11 @@ public class HomeMenuToolWindow : EditorWindow
 
         if (layoutProp != null)
         {
+            SerializedProperty useCustomProp = layoutProp.FindPropertyRelative("useCustomLayout");
+            SerializedProperty capturedProp = layoutProp.FindPropertyRelative("hasCapturedSceneValues");
+            if (useCustomProp != null && capturedProp != null && !capturedProp.boolValue)
+                EditorGUILayout.HelpBox("This slot has not captured its real scene layout yet. Use Install / Refresh once, or press Capture Selected From Scene before editing size/anchors.", MessageType.Info);
+
             EditorGUILayout.Space(4f);
             EditorGUILayout.LabelField("Quick Move", EditorStyles.miniBoldLabel);
             _nudgeStep = EditorGUILayout.FloatField("Nudge Step", Mathf.Max(1f, _nudgeStep));
@@ -280,7 +285,9 @@ public class HomeMenuToolWindow : EditorWindow
 
         _applier.canvas = canvas;
         _applier.profile = _applier.profile != null ? _applier.profile : LoadOrCreateDefaultProfile();
+        FillMissingProfileArt(_applier.profile);
         _applier.AutoFindReferences();
+        _applier.EnsureAllLayoutsCapturedToProfile();
         _applier.ApplySkin();
 
         EditorUtility.SetDirty(_applier);
@@ -363,6 +370,7 @@ public class HomeMenuToolWindow : EditorWindow
         if (_applier == null || _applier.profile == null)
             return;
 
+        _applier.EnsureLayoutSlotCaptured(_selectedLayoutSlot);
         _applier.ApplyLayoutSlotFromProfile(_selectedLayoutSlot);
         EditorUtility.SetDirty(_applier);
         EditorUtility.SetDirty(_applier.profile);
@@ -399,7 +407,12 @@ public class HomeMenuToolWindow : EditorWindow
         if (useCustom == null || anchoredPosition == null)
             return;
 
+        if (!useCustom.boolValue && _applier != null)
+            _applier.EnsureLayoutSlotCaptured(_selectedLayoutSlot);
+
         so.Update();
+        useCustom = layoutProp.FindPropertyRelative("useCustomLayout");
+        anchoredPosition = layoutProp.FindPropertyRelative("anchoredPosition");
         useCustom.boolValue = true;
         anchoredPosition.vector2Value += new Vector2(deltaX, deltaY);
         so.ApplyModifiedProperties();
@@ -429,8 +442,10 @@ public class HomeMenuToolWindow : EditorWindow
         }
 
         target.profile = target.profile != null ? target.profile : LoadOrCreateDefaultProfile();
+        FillMissingProfileArt(target.profile);
         target.canvas = canvas;
         target.AutoFindReferences();
+        target.EnsureAllLayoutsCapturedToProfile();
         target.ApplySkin();
         EditorUtility.SetDirty(target);
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
@@ -498,6 +513,24 @@ public class HomeMenuToolWindow : EditorWindow
         }
 
         return fallbackRoot != null ? fallbackRoot : fallbackAny;
+    }
+
+    private static void FillMissingProfileArt(HomeMenuSkinProfile profile)
+    {
+        if (profile == null)
+            return;
+
+        // Keep this conservative so we do not unexpectedly replace the user's current look.
+        AssignIfNull(ref profile.topSettingsIcon, "settings_icon");
+        AssignIfNull(ref profile.topMailIcon, "mail_icon");
+    }
+
+    private static void AssignIfNull(ref Sprite field, string fileNameWithoutExtension)
+    {
+        if (field != null)
+            return;
+
+        field = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + "/" + fileNameWithoutExtension + ".png");
     }
 
     private static HomeMenuSkinProfile LoadOrCreateDefaultProfile()

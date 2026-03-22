@@ -38,6 +38,8 @@ public class HomeMenuSkinApplier : MonoBehaviour
 
     [Header("Top Bar Refs")]
     public Image topBarBackground;
+    public Image topSettingsImage;
+    public Image topMailImage;
     public Image gemsIcon;
     public Image addGemsButtonIcon;
     public Image coinsIcon;
@@ -154,6 +156,9 @@ public class HomeMenuSkinApplier : MonoBehaviour
 
         topSettingsRoot = FindRectByNames(topMenuRoot, "settings", "config", "option", "options", "gear");
         topMailRoot = FindRectByNames(topMenuRoot, "mail", "message", "messages", "email", "letter");
+        EnsureTopOverlayTargets();
+        topSettingsImage = GetDirectOrChildImage(topSettingsRoot);
+        topMailImage = GetDirectOrChildImage(topMailRoot);
         gemsRoot = GetRect(root, "TopMenu/Gems");
         coinsRoot = GetRect(root, "TopMenu/Coins");
 
@@ -228,6 +233,8 @@ public class HomeMenuSkinApplier : MonoBehaviour
             return;
 
         ApplySprite(topBarBackground, profile.topBarBackground);
+        ApplySprite(topSettingsImage, profile.topSettingsIcon);
+        ApplySprite(topMailImage, profile.topMailIcon);
         ApplySprite(gemsIcon, profile.gemsIcon);
         ApplySprite(addGemsButtonIcon, profile.addGemsButtonIcon);
         ApplySprite(coinsIcon, profile.coinsIcon);
@@ -426,6 +433,15 @@ public class HomeMenuSkinApplier : MonoBehaviour
             CaptureLayoutSlotToProfile(slot);
     }
 
+    public void EnsureAllLayoutsCapturedToProfile()
+    {
+        if (profile == null)
+            return;
+
+        foreach (HomeMenuLayoutSlot slot in System.Enum.GetValues(typeof(HomeMenuLayoutSlot)))
+            EnsureLayoutSlotCaptured(slot);
+    }
+
     public void ApplyLayoutSlotFromProfile(HomeMenuLayoutSlot slot)
     {
         if (profile == null || !profile.applyLayout)
@@ -435,6 +451,9 @@ public class HomeMenuSkinApplier : MonoBehaviour
         HomeMenuLayoutData data = GetLayoutData(slot);
         if (target == null || data == null || !data.useCustomLayout)
             return;
+
+        if (!data.hasCapturedSceneValues)
+            CaptureLayout(target, data);
 
         ApplyLayout(target, data);
     }
@@ -455,6 +474,7 @@ public class HomeMenuSkinApplier : MonoBehaviour
             return;
 
         data.useCustomLayout = false;
+        data.hasCapturedSceneValues = false;
         data.anchoredPosition = Vector2.zero;
         data.sizeDelta = Vector2.zero;
         data.localScale = Vector3.one;
@@ -462,6 +482,16 @@ public class HomeMenuSkinApplier : MonoBehaviour
         data.anchorMin = new Vector2(0.5f, 0.5f);
         data.anchorMax = new Vector2(0.5f, 0.5f);
         data.pivot = new Vector2(0.5f, 0.5f);
+    }
+
+    public void EnsureLayoutSlotCaptured(HomeMenuLayoutSlot slot)
+    {
+        RectTransform target = GetLayoutTarget(slot);
+        HomeMenuLayoutData data = GetLayoutData(slot);
+        if (target == null || data == null || data.hasCapturedSceneValues)
+            return;
+
+        CaptureLayout(target, data);
     }
 
     private bool ResolveIsMyTeamActive()
@@ -548,6 +578,7 @@ public class HomeMenuSkinApplier : MonoBehaviour
             return;
 
         data.useCustomLayout = true;
+        data.hasCapturedSceneValues = true;
         data.anchoredPosition = target.anchoredPosition;
         data.sizeDelta = target.sizeDelta;
         data.localScale = target.localScale;
@@ -571,6 +602,62 @@ public class HomeMenuSkinApplier : MonoBehaviour
         Vector3 angles = target.localEulerAngles;
         angles.z = data.rotationZ;
         target.localEulerAngles = angles;
+    }
+
+    private void EnsureTopOverlayTargets()
+    {
+        if (topMenuRoot == null)
+            return;
+
+        if (topSettingsRoot == null)
+            topSettingsRoot = EnsureOverlayRect(topMenuRoot, "HEX_Tool_TopSettings", new Vector2(30f, -28f), new Vector2(34f, 34f));
+
+        if (topMailRoot == null)
+            topMailRoot = EnsureOverlayRect(topMenuRoot, "HEX_Tool_TopMail", new Vector2(83f, -28f), new Vector2(42f, 28f));
+    }
+
+    private static RectTransform EnsureOverlayRect(Transform parent, string name, Vector2 anchoredPosition, Vector2 sizeDelta)
+    {
+        if (parent == null)
+            return null;
+
+        Transform existing = parent.Find(name);
+        RectTransform rt = existing as RectTransform;
+        if (rt == null)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            rt = go.GetComponent<RectTransform>();
+            rt.SetParent(parent, false);
+        }
+
+        rt.anchorMin = new Vector2(0f, 1f);
+        rt.anchorMax = new Vector2(0f, 1f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = anchoredPosition;
+        rt.sizeDelta = sizeDelta;
+        rt.SetAsLastSibling();
+
+        Image img = rt.GetComponent<Image>();
+        if (img == null)
+            img = rt.gameObject.AddComponent<Image>();
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        img.color = Color.white;
+
+        return rt;
+    }
+
+    private static Image GetDirectOrChildImage(RectTransform rt)
+    {
+        if (rt == null)
+            return null;
+
+        Image direct = rt.GetComponent<Image>();
+        if (direct != null)
+            return direct;
+
+        return rt.GetComponentInChildren<Image>(true);
     }
 
     private static bool IsUsableRootCanvas(Canvas c)

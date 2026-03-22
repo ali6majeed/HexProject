@@ -24,6 +24,7 @@ public enum HomeMenuLayoutSlot
 public class HomeMenuLayoutData
 {
     public bool useCustomLayout = false;
+    public bool hasCapturedSceneValues = false;
     public Vector2 anchoredPosition;
     public Vector2 sizeDelta;
     public Vector3 localScale = Vector3.one;
@@ -39,6 +40,8 @@ public class HomeMenuSkinProfile : ScriptableObject
     [Header("Top Bar")]
     public bool applyTopBar = true;
     public Sprite topBarBackground;
+    public Sprite topSettingsIcon;
+    public Sprite topMailIcon;
     public Sprite gemsIcon;
     public Sprite addGemsButtonIcon;
     public Sprite coinsIcon;
