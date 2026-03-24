@@ -6,6 +6,15 @@ public class HeroController : MonoBehaviour
     [Header("Hero Data")]
     public HeroCard heroCard;
 
+    [Header("Animation")]
+    public RuntimeAnimatorController heroAnimatorController;
+    public string isMovingParam = "IsMoving";
+    public string attackTriggerParam = "Attack";
+    public string castTriggerParam = "Cast";
+    public float moveEpsilon = 0.001f;
+    public float turnSpeed = 12f;
+    public float modelYawOffset = 0f;
+
     [Header("Runtime State")]
     [SerializeField] private bool abilityReady;
     [SerializeField] private float abilityCooldownTimer;
@@ -14,6 +23,8 @@ public class HeroController : MonoBehaviour
     private CombatHealth currentTarget;
     private Transform enemyMainBase;
     private float attackTimer;
+    private Animator cachedAnimator;
+    private Vector3 lastAnimatedPosition;
 
     public bool IsAlive => myHealth != null && !myHealth.IsDead;
     public bool AbilityReady => abilityReady;
@@ -32,6 +43,8 @@ public class HeroController : MonoBehaviour
     private void Awake()
     {
         myHealth = GetComponent<CombatHealth>();
+        RebindAnimator();
+        lastAnimatedPosition = transform.position;
     }
 
     private void Start()
@@ -39,12 +52,18 @@ public class HeroController : MonoBehaviour
         ApplyHeroData();
         CacheEnemyMainBase();
         ResetAbilityCooldown();
+        RebindAnimator();
+        lastAnimatedPosition = transform.position;
+        UpdateMovementAnimation(true);
     }
 
     private void Update()
     {
         if (myHealth == null || myHealth.IsDead || heroCard == null)
+        {
+            UpdateMovementAnimation(false);
             return;
+        }
 
         TickAbilityCooldown();
 
@@ -54,6 +73,7 @@ public class HeroController : MonoBehaviour
         if (currentTarget == null)
         {
             MoveTowardsEnemyMainBase();
+            UpdateMovementAnimation();
             return;
         }
 
@@ -63,21 +83,28 @@ public class HeroController : MonoBehaviour
         {
             currentTarget = null;
             MoveTowardsEnemyMainBase();
+            UpdateMovementAnimation();
             return;
         }
 
         if (dist > heroCard.attackRange)
         {
             MoveTowards(currentTarget.transform.position);
+            UpdateMovementAnimation();
             return;
         }
+
+        FaceTowards(currentTarget.transform.position - transform.position);
 
         attackTimer += Time.deltaTime;
         if (attackTimer >= heroCard.attackEverySeconds)
         {
             attackTimer = 0f;
+            TriggerAnimator(attackTriggerParam);
             currentTarget.TakeDamage(heroCard.attack);
         }
+
+        UpdateMovementAnimation(false);
     }
 
     public void Initialize(HeroCard card, Team team)
@@ -91,6 +118,9 @@ public class HeroController : MonoBehaviour
         ApplyHeroData();
         CacheEnemyMainBase();
         ResetAbilityCooldown();
+        RebindAnimator();
+        lastAnimatedPosition = transform.position;
+        UpdateMovementAnimation(true);
     }
 
     public bool CanUseAbility()
@@ -121,6 +151,11 @@ public class HeroController : MonoBehaviour
     public bool UseAbility()
     {
         if (!CanUseAbility()) return false;
+
+        if (currentTarget != null && !currentTarget.IsDead)
+            FaceTowards(currentTarget.transform.position - transform.position);
+
+        TriggerAnimator(castTriggerParam);
 
         abilityReady = false;
         abilityCooldownTimer = 0f;
@@ -157,7 +192,6 @@ public class HeroController : MonoBehaviour
         }
         else
         {
-            // simple visible fallback so the cast is obvious during testing
             GameObject ring = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             ring.name = "HeroAbilityDebugSphere";
             ring.transform.position = center;
@@ -280,6 +314,81 @@ public class HeroController : MonoBehaviour
 
         if (dir.sqrMagnitude < 0.0001f) return;
 
+        FaceTowards(dir);
         transform.position += dir.normalized * heroCard.moveSpeed * Time.deltaTime;
+    }
+
+    private void RebindAnimator()
+    {
+        cachedAnimator = GetComponentInChildren<Animator>(true);
+        if (cachedAnimator != null && heroAnimatorController != null && cachedAnimator.runtimeAnimatorController != heroAnimatorController)
+            cachedAnimator.runtimeAnimatorController = heroAnimatorController;
+    }
+
+    private void FaceTowards(Vector3 worldDirection)
+    {
+        if (worldDirection.sqrMagnitude < 0.0001f) return;
+
+        Vector3 flat = new Vector3(worldDirection.x, 0f, worldDirection.z);
+        if (flat.sqrMagnitude < 0.0001f) return;
+
+        Quaternion targetRotation = Quaternion.LookRotation(flat.normalized, Vector3.up) * Quaternion.Euler(0f, modelYawOffset, 0f);
+        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Mathf.Max(0.01f, turnSpeed) * Time.deltaTime);
+    }
+
+    private void UpdateMovementAnimation()
+    {
+        Vector3 delta = transform.position - lastAnimatedPosition;
+        bool isMoving = delta.sqrMagnitude > (moveEpsilon * moveEpsilon);
+        UpdateMovementAnimation(isMoving);
+    }
+
+    private void UpdateMovementAnimation(bool isMoving)
+    {
+        if (cachedAnimator == null)
+            RebindAnimator();
+
+        if (cachedAnimator == null)
+        {
+            lastAnimatedPosition = transform.position;
+            return;
+        }
+
+        SetAnimatorBool(isMovingParam, isMoving);
+        lastAnimatedPosition = transform.position;
+    }
+
+    private void SetAnimatorBool(string paramName, bool value)
+    {
+        if (cachedAnimator == null || string.IsNullOrEmpty(paramName) || !HasAnimatorParameter(paramName, AnimatorControllerParameterType.Bool))
+            return;
+
+        cachedAnimator.SetBool(paramName, value);
+    }
+
+    private void TriggerAnimator(string paramName)
+    {
+        if (cachedAnimator == null)
+            RebindAnimator();
+
+        if (cachedAnimator == null || string.IsNullOrEmpty(paramName) || !HasAnimatorParameter(paramName, AnimatorControllerParameterType.Trigger))
+            return;
+
+        cachedAnimator.ResetTrigger(paramName);
+        cachedAnimator.SetTrigger(paramName);
+    }
+
+    private bool HasAnimatorParameter(string paramName, AnimatorControllerParameterType type)
+    {
+        if (cachedAnimator == null) return false;
+
+        AnimatorControllerParameter[] parameters = cachedAnimator.parameters;
+        for (int i = 0; i < parameters.Length; i++)
+        {
+            if (parameters[i].type == type && parameters[i].name == paramName)
+                return true;
+        }
+
+        return false;
     }
 }

@@ -22,11 +22,11 @@ MonoBehaviour:
     type: 3}
   hp: 220
   defense: 6
-  attack: 25
-  moveSpeed: 2
+  attack: 50
+  moveSpeed: 0.5
   aggroRange: 6
   attackRange: 1
-  attackEverySeconds: 0.55
+  attackEverySeconds: 1
   abilityCooldown: 12
   abilityDamage: 45
   abilityRadius: 2.6
