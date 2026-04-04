@@ -52,7 +52,7 @@ MonoBehaviour:
   friendsIcon: {fileID: 21300000, guid: 5ff1c0dbf412bcf4a93662c53962aeb7, type: 3}
   rankingIcon: {fileID: 21300000, guid: bd6daa2cc614a1842a7f7fe4d7e6a3b0, type: 3}
   applyCustomPanel: 1
-  panelCustomBackground: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f,
+  panelCustomBackground: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b,
     type: 3}
   customHeaderTitle: MY TEAM
   applyTabs: 1

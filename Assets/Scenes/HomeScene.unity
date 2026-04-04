@@ -16228,7 +16228,7 @@ RectTransform:
   m_GameObject: {fileID: 1264037899}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 103435482}
@@ -16258,7 +16258,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -17644,7 +17644,7 @@ RectTransform:
   m_GameObject: {fileID: 1384170806}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 922521901}
@@ -17674,7 +17674,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -19114,7 +19114,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -21633,7 +21633,7 @@ RectTransform:
   m_GameObject: {fileID: 1762614596}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 788352987}
@@ -21663,7 +21663,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -23994,7 +23994,7 @@ RectTransform:
   m_GameObject: {fileID: 1893586927}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1.2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 680102041}
@@ -24024,7 +24024,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -27739,7 +27739,7 @@ MonoBehaviour:
   mode1Root: {fileID: 1820779032}
   mode2Root: {fileID: 849568684}
   mode3Root: {fileID: 673314989}
-  topBarBackground: {fileID: 1347118146}
+  topBarBackground: {fileID: 0}
   topSettingsImage: {fileID: 0}
   topMailImage: {fileID: 0}
   gemsIcon: {fileID: 1622481150}
@@ -28159,7 +28159,7 @@ RectTransform:
   m_GameObject: {fileID: 2091422143}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 1.22, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1748914849}
@@ -28189,7 +28189,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 985b24c009ce24241b8c28f2d0a98d2f, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
