@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HomeMenu_DefaultSkin
   m_EditorClassIdentifier: 
   applyTopBar: 1
-  topBarBackground: {fileID: 21300000, guid: d5332a8c72c20b345afeea7b55267e10, type: 3}
+  topBarBackground: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   topSettingsIcon: {fileID: 21300000, guid: afd264240cf1ac94db32f52a4e161423, type: 3}
   topMailIcon: {fileID: 21300000, guid: 5a192b8c9ac50494880a6b50131c20c1, type: 3}
   gemsIcon: {fileID: 21300000, guid: 1c60dd3276089364fbc3418535fa885e, type: 3}
@@ -21,7 +21,7 @@ MonoBehaviour:
   coinsIcon: {fileID: 21300000, guid: 9e0c030471b36fd48a690e0a8b57e277, type: 3}
   addCoinsButtonIcon: {fileID: 21300000, guid: 354636f962ed7244d9ca52e23742a476, type: 3}
   applyHomePanel: 1
-  homeBackground: {fileID: 21300000, guid: 0af7a39263fa22f419a88d935d55e80a, type: 3}
+  homeBackground: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   logo: {fileID: 21300000, guid: 31aa908e77676df4682ebc065e106c51, type: 3}
   portraitAvatar: {fileID: 21300000, guid: e0ab0d72f44e1f048ac5943f6b47a9c1, type: 3}
   optionConfigIcon: {fileID: 21300000, guid: afd264240cf1ac94db32f52a4e161423, type: 3}
