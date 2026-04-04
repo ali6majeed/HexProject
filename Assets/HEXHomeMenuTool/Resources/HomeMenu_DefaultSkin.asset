@@ -16,10 +16,10 @@ MonoBehaviour:
   topBarBackground: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   topSettingsIcon: {fileID: 21300000, guid: afd264240cf1ac94db32f52a4e161423, type: 3}
   topMailIcon: {fileID: 21300000, guid: 5a192b8c9ac50494880a6b50131c20c1, type: 3}
-  gemsIcon: {fileID: 21300000, guid: 1c60dd3276089364fbc3418535fa885e, type: 3}
-  addGemsButtonIcon: {fileID: 21300000, guid: 354636f962ed7244d9ca52e23742a476, type: 3}
-  coinsIcon: {fileID: 21300000, guid: 9e0c030471b36fd48a690e0a8b57e277, type: 3}
-  addCoinsButtonIcon: {fileID: 21300000, guid: 354636f962ed7244d9ca52e23742a476, type: 3}
+  gemsIcon: {fileID: 21300000, guid: 629be08defb6362489c316ee9f45b166, type: 3}
+  addGemsButtonIcon: {fileID: 21300000, guid: 550a99d1e07aa884ca8c1a7dfc982932, type: 3}
+  coinsIcon: {fileID: 21300000, guid: 53eae67eacf0efd44ae487a2261d1c74, type: 3}
+  addCoinsButtonIcon: {fileID: 21300000, guid: 84519a63c6b14f24cb2b21f726afa2ce, type: 3}
   applyHomePanel: 1
   homeBackground: {fileID: 21300000, guid: d07c15401b14e374ba96390adb9fea9b, type: 3}
   logo: {fileID: 21300000, guid: 31aa908e77676df4682ebc065e106c51, type: 3}
@@ -98,8 +98,8 @@ MonoBehaviour:
   topGemsLayout:
     useCustomLayout: 1
     hasCapturedSceneValues: 1
-    anchoredPosition: {x: -182.4, y: -7.16}
-    sizeDelta: {x: 67.58, y: 28.5}
+    anchoredPosition: {x: -212, y: -7.16}
+    sizeDelta: {x: 140, y: 40}
     localScale: {x: 1, y: 1, z: 1}
     rotationZ: 0
     anchorMin: {x: 1, y: 0.5}
@@ -108,8 +108,8 @@ MonoBehaviour:
   topCoinsLayout:
     useCustomLayout: 1
     hasCapturedSceneValues: 1
-    anchoredPosition: {x: -62.01367, y: -7.16}
-    sizeDelta: {x: 84.71, y: 28.5}
+    anchoredPosition: {x: -74.5, y: -7.16}
+    sizeDelta: {x: 140, y: 40}
     localScale: {x: 1, y: 1, z: 1}
     rotationZ: 0
     anchorMin: {x: 1, y: 0.5}
