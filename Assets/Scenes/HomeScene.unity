@@ -1376,7 +1376,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.097, y: 0.5}
   m_AnchorMax: {x: 0.097, y: 0.5}
-  m_AnchoredPosition: {x: -1.8999939, y: -0.00001335144}
+  m_AnchoredPosition: {x: -1.9000244, y: -0.00001335144}
   m_SizeDelta: {x: 34.72, y: 24.815}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &129443776
@@ -9183,7 +9183,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 55.69995, y: -65.4}
+  m_AnchoredPosition: {x: 83.5, y: -94.4}
   m_SizeDelta: {x: 81.45999, y: 89.28}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &682186327
@@ -10253,8 +10253,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.15341495, y: 0.5}
   m_AnchorMax: {x: 0.15341495, y: 0.5}
-  m_AnchoredPosition: {x: 5.7, y: 1}
-  m_SizeDelta: {x: 26.85, y: 34.05}
+  m_AnchoredPosition: {x: 5.7, y: 5.1}
+  m_SizeDelta: {x: 34.6, y: 49.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &821672763
 MonoBehaviour:
@@ -12708,8 +12708,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -74.5, y: -7.16}
-  m_SizeDelta: {x: 140, y: 40}
+  m_AnchoredPosition: {x: -110.1, y: -7.16}
+  m_SizeDelta: {x: 200, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1024929836
 MonoBehaviour:
@@ -13713,10 +13713,10 @@ RectTransform:
   - {fileID: 1207631146}
   m_Father: {fileID: 1024929835}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.87019503, y: 0.5}
-  m_AnchorMax: {x: 0.87019503, y: 0.5}
-  m_AnchoredPosition: {x: -0.29999924, y: -0.000024199}
-  m_SizeDelta: {x: 23.01, y: 23.49}
+  m_AnchorMin: {x: 0.8201951, y: 0.55}
+  m_AnchorMax: {x: 0.8201951, y: 0.55}
+  m_AnchoredPosition: {x: -0.9000015, y: -1.3}
+  m_SizeDelta: {x: 34, y: 34.3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1101377964
 MonoBehaviour:
@@ -15224,7 +15224,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.18998718, y: 0.24004078}
+  m_AnchoredPosition: {x: 0.18998718, y: 0.24003983}
   m_SizeDelta: {x: -10.719998, y: -10.639902}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1207631147
@@ -15546,8 +15546,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -212, y: -7.16}
-  m_SizeDelta: {x: 140, y: 40}
+  m_AnchoredPosition: {x: -305.7, y: -7.16}
+  m_SizeDelta: {x: 200, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1233052115
 MonoBehaviour:
@@ -15817,7 +15817,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -555, y: -102}
+  m_AnchoredPosition: {x: -495.2, y: -142.9}
   m_SizeDelta: {x: 39.990005, y: 40.979996}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1251850686
@@ -20192,8 +20192,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 19.6, y: 1}
-  m_SizeDelta: {x: 19.26, y: 30.8}
+  m_AnchoredPosition: {x: 33.6, y: 2.8}
+  m_SizeDelta: {x: 34.6, y: 49.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1622481150
 MonoBehaviour:
@@ -20817,8 +20817,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -19.1, y: 1}
-  m_SizeDelta: {x: 22, y: 22}
+  m_AnchoredPosition: {x: -34.4, y: 2.5}
+  m_SizeDelta: {x: 29.6, y: 29.3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1697788285
 MonoBehaviour:
@@ -27723,84 +27723,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff74b03e35297d34894a5ac5efbea1aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  profile: {fileID: 11400000, guid: fb3ab5d3443d9c94f9ae00e02ce71e44, type: 2}
-  canvas: {fileID: 2085459061}
-  topMenuRoot: {fileID: 1953324099}
-  panelsRoot: {fileID: 85992066}
-  panelHomeRoot: {fileID: 633750984}
-  panelCustomsRoot: {fileID: 1748914849}
-  bottomMenuRoot: {fileID: 2045292937}
-  topSettingsRoot: {fileID: 0}
-  topMailRoot: {fileID: 0}
-  gemsRoot: {fileID: 1233052114}
-  coinsRoot: {fileID: 1024929835}
-  freeCoinsButtonRoot: {fileID: 1940831025}
-  giftsButtonRoot: {fileID: 1072345145}
-  mode1Root: {fileID: 1820779032}
-  mode2Root: {fileID: 849568684}
-  mode3Root: {fileID: 673314989}
-  topBarBackground: {fileID: 0}
-  topSettingsImage: {fileID: 0}
-  topMailImage: {fileID: 0}
-  gemsIcon: {fileID: 1622481150}
-  addGemsButtonIcon: {fileID: 1697788285}
-  coinsIcon: {fileID: 821672763}
-  addCoinsButtonIcon: {fileID: 1101377964}
-  homeBackground: {fileID: 1609922339}
-  logo: {fileID: 1556110336}
-  portraitAvatar: {fileID: 306094973}
-  optionConfigIcon: {fileID: 2090031106}
-  optionNotificationIcon: {fileID: 129443777}
-  freeCoinsButtonBackground: {fileID: 1940831028}
-  freeCoinsIcon: {fileID: 314251061}
-  giftsButtonBackground: {fileID: 1072345148}
-  giftsIcon: {fileID: 1429691214}
-  giftsNotificationIcon: {fileID: 1449548530}
-  mode1Background: {fileID: 149632355}
-  mode1Icon: {fileID: 1299662058}
-  mode1Label: {fileID: 1303079276}
-  mode2Background: {fileID: 240456822}
-  mode2Icon: {fileID: 191314105}
-  mode2Label: {fileID: 1337079701}
-  mode3Background: {fileID: 659969832}
-  mode3Icon: {fileID: 574291646}
-  mode3LabelMain: {fileID: 602657332}
-  mode3LabelSub: {fileID: 413817526}
-  bottomBarBackground: {fileID: 1497167862}
-  marketButton:
-    button: {fileID: 1178851996}
-    selection: {fileID: 902750490}
-    icon: {fileID: 874699107}
-    label: {fileID: 1481364762}
-  myTeamButtonBottom:
-    button: {fileID: 967679183}
-    selection: {fileID: 1715637845}
-    icon: {fileID: 1226261749}
-    label: {fileID: 362127113}
-  homeButtonBottom:
-    button: {fileID: 175312403}
-    selection: {fileID: 1271769588}
-    icon: {fileID: 1252210720}
-    label: {fileID: 1882838422}
-  friendsButtonBottom:
-    button: {fileID: 407271342}
-    selection: {fileID: 1894070258}
-    icon: {fileID: 1570215346}
-    label: {fileID: 2138306968}
-  rankingButtonBottom:
-    button: {fileID: 1878586719}
-    selection: {fileID: 571514277}
-    icon: {fileID: 1866370340}
-    label: {fileID: 1068080439}
-  panelCustomBackground: {fileID: 2091422145}
-  customHeaderTitle: {fileID: 166551640}
-  myTeamPanelLogic: {fileID: 1748914851}
-  myTeamTabButton: {fileID: 18592894}
-  myTeamTabImage: {fileID: 18592892}
-  myTeamTabText: {fileID: 161426180}
-  myHeroTabButton: {fileID: 579972192}
-  myHeroTabImage: {fileID: 579972190}
-  myHeroTabText: {fileID: 1434674796}
 --- !u!224 &2086367283 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 285610997017484407, guid: c8fde5412e13a104fabeb97edd5b9d46,

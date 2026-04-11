@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "com.tripo3d.unitybridge": "file:C:/Users/AbuHadi/Desktop/Tripo3d_Unity_Bridge-latest/Tripo3d_Unity_Bridge",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.2d.tilemap": "1.0.0",
     "com.unity.burst": "1.8.21",
